@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Однозадачность — трекер фокуса: такты работы, перерывы, задачи и отчёты.">
+<meta name="theme-color" content="#f6f7f9" id="metaTheme">
+<title>Однозадачность</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Однозадачность">
+<link id="favLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22%234c6ef5%22%2F%3E%3Cpath%20d%3D%22M16%203a13%2013%200%200%200%200%2026z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E">
+<script>
+  (function(){
+    try{
+      var raw = JSON.parse(localStorage.getItem('single_task_v1') || '{}') || {};
+      var th = raw.theme;
+      if (th !== 'light' && th !== 'dark' && th !== 'creative'){
+        th = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', th);
+    }catch(e){}
+  })();
+</script>
+<style>
+  :root, [data-theme="light"]{
+    --bg:#f6f7f9; --bg-image:none; --card:#ffffff; --card-blur:none;
+    --text:#1c2128; --muted:#8a93a0; --line:#e8ebef;
+    --accent:#4c6ef5; --accent-soft:#eef2ff; --accent-grad:linear-gradient(135deg,#4c6ef5,#4c6ef5);
+    --break:#2f9e6f; --break-soft:#e8f6ef;
+    --on-accent:#ffffff; --danger:#d9534f;
+    --shadow:0 1px 2px rgba(20,25,35,.04), 0 8px 24px rgba(20,25,35,.06);
+    --radius:16px; --hover:rgba(127,127,127,.06);
+    --pos:#2f9e6f; --neg:#d9534f;
+    --q1:#ffe2e2; --q1b:#f3b3b3;
+    --q2:#e2f5e6; --q2b:#a8dcb6;
+    --q3:#e1eefb; --q3b:#a8caee;
+    --q4:#eef0f2; --q4b:#c7ced6;
+  }
+  [data-theme="dark"]{
+    --bg:#12151a; --bg-image:none; --card:#191d24; --card-blur:none;
+    --text:#e8ecf1; --muted:#8b95a3; --line:#262c35;
+    --accent:#7c93ff; --accent-soft:#1f2637; --accent-grad:linear-gradient(135deg,#7c93ff,#7c93ff);
+    --break:#4dbb8b; --break-soft:#16281f;
+    --on-accent:#0f1216; --danger:#ef6f6b;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
+    --radius:16px; --hover:rgba(127,127,127,.10);
+    --pos:#4dbb8b; --neg:#ef6f6b;
+    --q1:rgba(217,83,79,.17); --q1b:rgba(217,83,79,.45);
+    --q2:rgba(77,187,139,.15); --q2b:rgba(77,187,139,.42);
+    --q3:rgba(124,147,255,.15); --q3b:rgba(124,147,255,.42);
+    --q4:rgba(139,149,163,.12); --q4b:rgba(139,149,163,.32);
+  }
+  [data-theme="creative"]{
+    --bg:#fbf7ff;
+    --bg-image:
+      radial-gradient(900px 520px at 6% -10%, #ffe0f0 0%, rgba(255,224,240,0) 62%),
+      radial-gradient(820px 520px at 102% -6%, #e2daff 0%, rgba(226,218,255,0) 58%),
+      radial-gradient(760px 620px at 48% 112%, #d9f6ee 0%, rgba(217,246,238,0) 60%);
+    --card:rgba(255,255,255,.82); --card-blur:blur(10px);
+    --text:#241c3b; --muted:#7b7192; --line:#efe6fb;
+    --accent:#8b5cf6; --accent-soft:#f3ebff; --accent-grad:linear-gradient(135deg,#8b5cf6,#ec4899);
+    --break:#10b981; --break-soft:#e8fbf3;
+    --on-accent:#ffffff; --danger:#e0578f;
+    --shadow:0 2px 4px rgba(139,92,246,.06), 0 14px 34px rgba(139,92,246,.14);
+    --radius:20px; --hover:rgba(139,92,246,.07);
+    --pos:#1f9d76; --neg:#e0578f;
+    --q1:#ffe0ea; --q1b:#f5b3c9;
+    --q2:#dcf7ec; --q2b:#a0e2c8;
+    --q3:#e3e7ff; --q3b:#b2bbf6;
+    --q4:#f0edf7; --q4b:#d2cae5;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background-color:var(--bg); background-image:var(--bg-image);
+    background-attachment:fixed; background-repeat:no-repeat;
+    color:var(--text);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition:background-color .25s ease, color .25s ease;
+  }
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;padding:8px 14px;transition:background .15s,border-color .15s,color .15s,filter .15s,box-shadow .15s}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .app{max-width:1180px;margin:0 auto;padding:18px 16px 32px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 18px;gap:10px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em}
+  .logo{color:var(--accent);font-size:18px;line-height:1}
+  [data-theme="creative"] .logo{background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .top-right{display:flex;align-items:center;gap:6px}
+  .ver{font-size:12px;color:var(--muted)}
+  .icon-btn{padding:4px 10px;border-radius:999px;font-size:12px;color:var(--muted);line-height:1.6}
+  .icon-btn:hover{color:var(--text)}
+  .icon-btn[data-active="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+  .layout{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start}
+  .col-left,.col-right{min-width:0;display:flex;flex-direction:column;gap:16px}
+
+  .card{
+    background:var(--card); -webkit-backdrop-filter:var(--card-blur); backdrop-filter:var(--card-blur);
+    border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:20px; transition:background .25s ease, border-color .25s ease;
+  }
+
+  .focus-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--muted);min-height:22px}
+  .focus-name{max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);font-weight:500}
+
+  .mode-chips{margin-top:10px}
+  .mode-chips .chip{padding:5px 12px;font-size:12.5px}
+
+  .dial{position:relative;width:216px;height:216px;margin:10px auto 2px}
+  .ring{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+  .ring-bg{fill:none;stroke:var(--line);stroke-width:9}
+  .ring-fg{fill:none;stroke:var(--accent);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .2s linear, stroke .25s ease}
+  .dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .time{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em;transition:color .25s ease}
+  .dial-hint{font-size:12px;color:var(--muted)}
+
+  .timer-card[data-mode="short"] .ring-fg,
+  .timer-card[data-mode="long"] .ring-fg{stroke:var(--break)}
+  .timer-card[data-mode="short"] .time,
+  .timer-card[data-mode="long"] .time{color:var(--break)}
+  .timer-card[data-mode="short"] .dial-hint,
+  .timer-card[data-mode="long"] .dial-hint{color:var(--break);font-weight:500}
+
+  .controls{display:flex;gap:8px;justify-content:center;margin:16px 0 8px;flex-wrap:wrap}
+  .btn.primary{background:var(--accent-grad);border-color:transparent;color:var(--on-accent);font-weight:500;min-width:118px}
+  .timer-card[data-mode="short"] .btn.primary,
+  .timer-card[data-mode="long"] .btn.primary{background:var(--break);color:#fff}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.sm{padding:7px 14px;min-width:0;font-size:14px}
+  .btn.danger{color:var(--danger);border-color:transparent}
+  .btn.danger:hover{background:rgba(217,83,79,.1)}
+
+  .mode-note{font-size:12.5px;color:var(--break);text-align:center;min-height:20px;margin-bottom:6px;line-height:1.35}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:transparent}
+  .chip:hover{color:var(--text);border-color:var(--muted)}
+  .chip[data-active="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);font-weight:500}
+  .chip.custom{display:inline-flex;align-items:center;gap:5px;padding:4px 10px 4px 6px}
+  .chip.custom input{width:50px;border:none;background:transparent;color:inherit;text-align:center;font:inherit;outline:none}
+
+  .presets{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+
+  /* ---------- спойлер настроек таймера ---------- */
+  .settings-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+    font-size:13px;color:var(--muted);background:transparent;
+  }
+  .settings-toggle:hover{color:var(--text);border-color:var(--muted)}
+  .settings-toggle[aria-expanded="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .settings-toggle .caret{font-size:11px;transition:transform .28s ease}
+  .settings-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}
+  .settings-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;overflow:hidden}
+  .settings-wrap.open{grid-template-rows:1fr}
+  .settings-inner{min-height:0}
+  .settings-inner .presets{margin-top:14px}
+
+  .set-group{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .set-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;text-align:center}
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px}
+  .set-row label{color:var(--muted)}
+  .set-row .num-input{display:inline-flex;align-items:center;gap:6px}
+  .set-row input[type=number]{
+    width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
+    background:transparent;color:inherit;text-align:center;font:inherit;outline:none;
+  }
+  .set-row input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  .ambient{display:flex;flex-direction:column;gap:9px;align-items:center;border-top:1px solid var(--line);padding-top:13px;margin-top:4px}
+  .ambient .chips{gap:5px}
+  .ambient .chip{padding:5px 10px;font-size:12px}
+  .ambient input[type=range]{width:150px}
+  .ambient .label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+  .ambient .chip{padding:5px 11px;font-size:12.5px}
+  input[type=range]{width:180px;accent-color:var(--accent)}
+  .sound-note{font-size:11px;color:var(--muted);text-align:center}
+
+  /* ---------- daily statistics ---------- */
+  .daily-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .dbox{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .dbox .v{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+  .dbox .k{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .dbox.break .v{color:var(--break)}
+  .dbox.break{border-color:var(--break);background:var(--break-soft)}
+
+  .split{margin-top:12px}
+  .split-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}
+  .split-bar i{display:block;height:100%}
+  .split-bar .sf{background:var(--accent)}
+  .split-bar .sb{background:var(--break)}
+  .split-legend{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;color:var(--muted)}
+  .split-legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:99px;display:inline-block}
+  .dot.f{background:var(--accent)}
+  .dot.b{background:var(--break)}
+
+  .dnote{font-size:11.5px;margin-top:10px;text-align:center;min-height:16px}
+  .daily-tasks{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .dt-head{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .dt-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:4px 0}
+  .dt-row{display:flex;flex-direction:column;gap:4px}
+  .dt-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .dt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+  .dt-val{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dt-bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .dt-bar i{display:block;height:100%;background:var(--accent-grad);border-radius:99px}
+
+  /* ---------- report ---------- */
+  .report-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .muted{color:var(--muted);font-size:13px}
+  .period{display:flex;gap:4px;margin-top:12px}
+  .period .chip{padding:4px 10px;font-size:12px}
+  .bars{display:flex;gap:4px;align-items:flex-end;height:84px;margin-top:14px}
+  .bar-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+  .bar-stack{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;border-radius:5px 5px 2px 2px}
+  .bar-stack i{display:block;width:100%;transition:height .3s}
+  .bar-stack .bf{background:var(--accent);opacity:.9}
+  .bar-stack .bb{background:var(--break);opacity:.9}
+  .bar-label{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .metrics{display:flex;flex-direction:column;gap:2px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .metric{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .metric:last-child{border-bottom:none}
+  .metric .k{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .metric .v{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .metric.break .v{color:var(--break)}
+
+  /* ---------- tasks ---------- */
+  /* ---------- kanban ---------- */
+  [hidden]{display:none !important}
+  .tasks-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .view-switch{display:flex;gap:4px}
+  .view-switch .chip{padding:5px 11px;font-size:12.5px}
+
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+         margin-top:12px;flex:1 1 auto;min-height:0;overflow:hidden}
+  .kcol{display:flex;flex-direction:column;min-width:0;min-height:110px;
+        border:1px solid var(--line);border-radius:12px;background:var(--hover)}
+  .kcol-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
+             padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:500}
+  .kcol-head .kc{font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);
+                 border-radius:99px;padding:1px 7px;font-size:11px;font-weight:500}
+  .kcol-body{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:6px;
+             overflow-y:auto;min-height:56px;flex:1 1 auto;overscroll-behavior:contain}
+  .kcol-body::-webkit-scrollbar{width:6px}
+  .kcol-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+  .kcol-body.over{background:var(--accent-soft);border-radius:10px}
+
+  .kcard{background:var(--card);border:1px solid var(--line);border-radius:10px;
+         padding:8px 9px;cursor:grab;font-size:13px;transition:border-color .15s,background .15s}
+  .kcard:hover{border-color:var(--muted)}
+  .kcard.dragging{opacity:.45}
+  .kcard.focused{border-color:var(--accent);background:var(--accent-soft)}
+  .kcard.is-done .kcard-title{text-decoration:line-through;color:var(--muted)}
+  .kcard-title{word-break:break-word;line-height:1.35}
+  .kcard-meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+  .kcard-meta .badge{font-size:10px;padding:1px 6px;line-height:1.5}
+  .kcard-acts{display:flex;gap:2px;margin-top:6px;opacity:.55}
+  .kcard:hover .kcard-acts,.kcard.focused .kcard-acts{opacity:1}
+  .kcard-acts .act{padding:2px 6px;font-size:12px}
+  .kempty{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 4px;line-height:1.4}
+
+  .status-select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+                 background:transparent;color:inherit;font:inherit;outline:none;margin-bottom:10px}
+  .status-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+  @media (max-width:760px){
+    .board{grid-template-columns:1fr;overflow:visible}
+    .kcol-body{max-height:34vh}
+  }
+
+  /* ---------- матрица Эйзенхауэра ---------- */
+  .matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+          margin-top:12px;flex:1 1 auto;min-height:0;overflow:auto}
+  .mcell{display:flex;flex-direction:column;min-width:0;min-height:120px;
+         border:1px solid var(--q4b);border-radius:14px;overflow:hidden;background:var(--q4)}
+  .mcell[data-q="ui"]{background:var(--q1);border-color:var(--q1b)}
+  .mcell[data-q="in"]{background:var(--q2);border-color:var(--q2b)}
+  .mcell[data-q="nu"]{background:var(--q3);border-color:var(--q3b)}
+  .mcell[data-q="nn"]{background:var(--q4);border-color:var(--q4b)}
+
+  .mcell-head{display:flex;align-items:center;justify-content:space-between;gap:6px;
+              padding:8px 11px;font-size:11.5px;font-weight:500;color:var(--text);opacity:.85}
+  .mcell-head .kc{font-variant-numeric:tabular-nums;background:var(--card);border-radius:99px;
+                  padding:1px 7px;font-size:11px;color:var(--text);opacity:.75}
+  .mcell-body{list-style:none;margin:0;padding:0 8px 8px;display:flex;flex-direction:column;gap:6px;
+              overflow-y:auto;flex:1 1 auto;min-height:52px;overscroll-behavior:contain}
+  .mcell-body.over{outline:2px dashed var(--accent);outline-offset:-4px;border-radius:10px}
+
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:10px;
+         padding:8px 9px;font-size:13px;cursor:grab;box-shadow:0 1px 2px rgba(20,25,35,.05)}
+  .mcard:hover{border-color:var(--muted)}
+  .mcard.dragging{opacity:.45}
+  .mcard.focused{border-color:var(--accent);background:var(--accent-soft)}
+  .mcard-title{line-height:1.35;word-break:break-word}
+  .mcard-meta{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .mcard-meta .badge{font-size:10px;padding:1px 6px;line-height:1.5}
+  .mcard-meta .badge.tg{cursor:pointer}
+  .mcard-meta .badge.tg:hover{border-color:var(--muted);color:var(--text)}
+  .mcard-acts{display:flex;gap:2px;margin-top:6px;opacity:.5}
+  .mcard:hover .mcard-acts,.mcard.focused .mcard-acts{opacity:1}
+  .mcard-acts .act{padding:2px 6px;font-size:12px}
+  .mempty{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 4px;line-height:1.4}
+  .mhint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.4}
+
+  @media (max-width:760px){
+    .matrix{grid-template-columns:1fr;overflow:visible}
+    .mcell-body{max-height:32vh}
+  }
+
+  .tasks-card{display:flex;flex-direction:column;min-height:340px}
+  .tasks-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex:0 0 auto}
+  h2{font-size:15px;font-weight:600;margin:0}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters .chip{padding:5px 11px;font-size:12.5px}
+
+  .add-row{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px;flex:0 0 auto}
+  #newTitle{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;outline:none}
+  #newTitle:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .add-opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .est{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+  .est input{width:48px;padding:5px 6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;text-align:center;font:inherit}
+  .flag[data-active="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+  .list-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .task-list{list-style:none;margin:8px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain}
+  .task-list::-webkit-scrollbar{width:8px}
+  .task-list::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  .task{display:flex;gap:8px;align-items:flex-start;padding:9px 8px;border-radius:12px;border:1px solid transparent}
+  .task:hover{background:var(--hover)}
+  .task.focused{background:var(--accent-soft);border-color:var(--accent)}
+  .task.done .task-title{text-decoration:line-through;color:var(--muted)}
+  .task.dragging{opacity:.4}
+  .task.group-start{margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+  .handle{cursor:grab;color:var(--muted);user-select:none;font-size:14px;line-height:1.6;padding:0 2px}
+  .check{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+  .task-main{flex:1;min-width:0}
+  .task-title{cursor:pointer;word-break:break-word}
+  .task-note{font-size:13px;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word}
+  .task-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:transparent;line-height:1.5}
+  .badge.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .badge.static{cursor:default}
+  .task-actions{display:flex;gap:2px;opacity:.55}
+  .task:hover .task-actions,.task.focused .task-actions{opacity:1}
+  .act{padding:4px 7px;border:none;border-radius:8px;font-size:13px;color:var(--muted)}
+  .act:hover{background:rgba(127,127,127,.12);color:var(--text)}
+
+  .empty{font-size:13.5px;color:var(--muted);text-align:center;padding:22px 6px 6px;display:none}
+
+  .foot{text-align:center;font-size:12px;color:var(--muted);padding:18px 10px 0}
+
+  /* ---------- dialogs ---------- */
+  dialog{border:none;border-radius:18px;padding:20px;background:var(--card);color:var(--text);width:min(440px,92vw);box-shadow:0 24px 70px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(10,12,16,.45)}
+  dialog h3{margin:0 0 14px;font-size:16px;font-weight:600}
+  dialog input[type=text],dialog textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;margin-bottom:10px;outline:none;resize:vertical}
+  dialog input[type=text]:focus,dialog textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .dialog-actions{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+
+  #reportDialog{width:min(780px,95vw)}
+  .rep-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+  .rep-box{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .rep-box .v{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+  .rep-box .k{font-size:10px;color:var(--muted);line-height:1.3}
+  .rep-box.break{border-color:var(--break);background:var(--break-soft)}
+  .rep-box.break .v{color:var(--break)}
+  .table-wrap{overflow:auto;max-height:48vh;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{
+    position:sticky;top:0;background:var(--card);text-align:left;font-weight:500;color:var(--muted);
+    padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;
+  }
+  thead th.num,tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody td.title{max-width:280px;word-break:break-word}
+  .delta.pos{color:var(--pos)}
+  .delta.neg{color:var(--neg)}
+  .delta.zero{color:var(--muted)}
+  .rep-empty{font-size:13px;color:var(--muted);text-align:center;padding:24px 8px}
+
+  /* ---------- гид и тур ---------- */
+  .dial-hit{cursor:pointer}
+  .dial-hit:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:50%}
+
+  #welcomeDialog{width:min(470px,93vw)}
+  .wel-lead{font-size:14px;margin:0 0 14px;line-height:1.5}
+  .wel-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .wel-list li{display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--muted)}
+  .wel-list b{color:var(--text);font-weight:500}
+  .wel-ico{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);
+           display:flex;align-items:center;justify-content:center;font-size:12px}
+  .wel-actions{display:flex;gap:8px;justify-content:space-between;margin-top:18px}
+
+  /* ---------- восстановление таймера ---------- */
+  .resume-bar{
+    display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;
+    border:1px solid var(--accent);background:var(--accent-soft);
+  }
+  .resume-bar.show{display:flex}
+  .resume-bar .rb-text{font-size:12.5px;color:var(--accent);line-height:1.35;font-weight:500}
+  .resume-bar .rb-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .resume-bar button{padding:5px 11px;font-size:12.5px;border-radius:8px}
+
+  /* ---------- приложение / pwa ---------- */
+  .offline-pill{
+    display:none;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;
+    font-size:11px;color:var(--muted);border:1px solid var(--line);
+  }
+  .offline-pill.show{display:inline-flex}
+  .offline-pill .dot2{width:6px;height:6px;border-radius:99px;background:var(--danger)}
+  .app-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .app-row button{padding:7px 14px;font-size:13px}
+  .app-status{font-size:11px;color:var(--muted);text-align:center;line-height:1.4;margin-top:8px}
+  .update-bar{
+    display:none;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    margin-top:10px;padding:9px 12px;border-radius:12px;
+    border:1px solid var(--accent);background:var(--accent-soft);
+  }
+  .update-bar.show{display:flex}
+  .update-bar .ub-text{font-size:12.5px;color:var(--accent);font-weight:500}
+
+  /* ---------- данные ---------- */
+  .data-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .data-row button{padding:7px 14px;font-size:13px}
+  .data-note{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+  #importFile{display:none}
+
+  /* ---------- подтверждение ---------- */
+  #confirmDialog{width:min(400px,92vw)}
+  #confTitle{margin:0 0 8px}
+  #confText{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+  .conf-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+  .tour{position:fixed;inset:0;z-index:1500;pointer-events:none}
+  .tour-highlight{
+    position:absolute;border-radius:14px;border:2px solid var(--accent);
+    box-shadow:0 0 0 9999px rgba(10,12,16,.58);
+    transition:left .22s ease, top .22s ease, width .22s ease, height .22s ease;
+  }
+  .tour-card{
+    position:absolute;width:min(330px,90vw);pointer-events:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 24px 70px rgba(0,0,0,.34);padding:16px;
+    transition:left .22s ease, top .22s ease;
+  }
+  .tour-step{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+  .tour-card h3{margin:0 0 6px;font-size:15px;font-weight:600}
+  .tour-card p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+  .tour-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+  .tour-nav .tour-right{display:flex;gap:6px}
+  .tour-nav button{padding:6px 12px;font-size:13px}
+
+  /* ---------- возраст задачи ---------- */
+  .badge.age{color:var(--muted)}
+  .badge.age.over{color:#fff;background:var(--danger);border-color:var(--danger);font-weight:500}
+
+  /* ---------- итоги дня ---------- */
+  #summaryDialog{width:min(460px,93vw)}
+  .sum-sub{font-size:12.5px;color:var(--muted);margin:-8px 0 14px}
+  .sum-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sum-box{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+  .sum-box .v{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+  .sum-box .k{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .sum-box.break{border-color:var(--break);background:var(--break-soft)}
+  .sum-box.break .v{color:var(--break)}
+  .sum-line{font-size:12.5px;color:var(--muted);margin-top:12px;text-align:center}
+  .sum-praise{font-size:14px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent);line-height:1.4}
+  .sum-close{display:flex;justify-content:flex-end;margin-top:16px}
+
+  @media (min-width:901px){
+    .col-right{position:sticky;top:16px}
+    .tasks-card{max-height:calc(100vh - 32px)}
+  }
+  @media (max-width:900px){
+    /* порядок: таймер → задачи → дневная статистика → отчёт */
+    .layout{display:flex;flex-direction:column;gap:16px;align-items:stretch;width:100%}
+    .col-left,.col-right{display:contents}
+    .timer-card,.tasks-card,.daily-card,.report-card{width:100%;max-width:none;align-self:stretch}
+    .timer-card{order:1}
+    .tasks-card{order:2}
+    .daily-card{order:3}
+    .report-card{order:4}
+    .foot{order:5}
+    .task-list{max-height:60vh}
+  }
+  @media (max-width:560px){
+    .dial{width:190px;height:190px}
+    .time{font-size:36px}
+    .card{padding:16px}
+    .ver{display:none}
+    .rep-summary{grid-template-columns:repeat(2,1fr)}
+    .daily-grid{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="logo">◐</span><span data-i18n="appName">Однозадачность</span></div>
+    <div class="top-right">
+      <span class="ver">v1.4 PWA</span>
+      <span class="offline-pill" id="offlinePill"><i class="dot2"></i><span data-i18n="offlinePill">Офлайн</span></span>
+      <button class="icon-btn" id="guideBtn" type="button" title="Как пользоваться" aria-label="Как пользоваться">?</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Тема">🌙</button>
+      <button class="icon-btn" id="langBtn" type="button" title="Русский / English">EN</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="col-left">
+      <section class="card timer-card" id="timerCard" data-mode="focus">
+        <div class="focus-row">
+          <span data-i18n="focusOn">В фокусе:</span>
+          <span class="focus-name" id="focusName">—</span>
+        </div>
+
+        <div class="chips mode-chips" id="modeChips">
+          <button class="chip" type="button" data-mode="focus" data-i18n="mFocus">Фокус</button>
+          <button class="chip" type="button" data-mode="short" data-i18n="mShort">Короткий отдых</button>
+          <button class="chip" type="button" data-mode="long" data-i18n="mLong">Длинный отдых</button>
+        </div>
+
+        <div class="dial dial-hit" id="dialHit" role="button" tabindex="0" aria-label="Запустить или поставить на паузу">
+          <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="dial-center">
+            <div class="time" id="timeLabel">25:00</div>
+            <div class="dial-hint" id="dialHint">готов к работе</div>
+          </div>
+        </div>
+
+        <div class="resume-bar" id="resumeBar">
+          <span class="rb-text" id="resumeText"></span>
+          <span class="rb-actions">
+            <button class="btn" type="button" id="resumeDrop" data-i18n="resumeDrop">Начать заново</button>
+            <button class="btn primary sm" type="button" id="resumeGo" data-i18n="resumeGo">Продолжить</button>
+          </span>
+        </div>
+
+        <div class="controls">
+          <button class="btn primary" id="startBtn" type="button" data-i18n="start">Начать</button>
+          <button class="btn" id="resetBtn" type="button" data-i18n="reset">Сброс</button>
+          <button class="btn" id="skipBtn" type="button" data-i18n="skip">Пропустить</button>
+        </div>
+
+        <div class="mode-note" id="modeNote"></div>
+
+        <div class="ambient">
+          <span class="label" data-i18n="sound">Звук фокуса</span>
+          <div class="chips" id="soundChips">
+            <button class="chip" type="button" data-sound="off" data-i18n="off">Выкл</button>
+            <button class="chip" type="button" data-sound="white" data-i18n="white">Белый шум</button>
+            <button class="chip" type="button" data-sound="pink" data-i18n="pink">Розовый</button>
+            <button class="chip" type="button" data-sound="brown" data-i18n="brown">Коричневый</button>
+            <button class="chip" type="button" data-sound="sea" data-i18n="sea">Море</button>
+            <button class="chip" type="button" data-sound="rain" data-i18n="rain">Дождь</button>
+            <button class="chip" type="button" data-sound="storm" data-i18n="storm">Гроза</button>
+            <button class="chip" type="button" data-sound="train" data-i18n="train">Поезд</button>
+          </div>
+          <input type="range" id="volume" min="0" max="100" value="35" aria-label="volume">
+          <div class="sound-note" data-i18n="soundNote">Звуки генерируются в браузере, файлы не загружаются</div>
+            </div>
+
+
+        <button class="settings-toggle" id="settingsToggle" type="button"
+                aria-expanded="false" aria-controls="settingsWrap">
+          <span data-i18n="settingsTimer">Настройки таймера</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+
+        <div class="settings-wrap" id="settingsWrap">
+          <div class="settings-inner">
+            <div class="presets" id="presets">
+              <button class="chip" type="button" data-min="15">15 <span data-i18n="min">мин</span></button>
+              <button class="chip" type="button" data-min="25">25 <span data-i18n="min">мин</span></button>
+              <button class="chip" type="button" data-min="50">50 <span data-i18n="min">мин</span></button>
+              <label class="chip custom"><input id="customMin" type="number" min="1" max="180" step="1" value="25"><span data-i18n="min">мин</span></label>
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="setBreaks">Перерывы</div>
+              <div class="set-row">
+                <label for="setFocus" data-i18n="setFocus">Длительность фокуса</label>
+                <span class="num-input"><input id="setFocus" type="number" min="1" max="180" step="1" value="25"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setShort" data-i18n="setShort">Короткий отдых</label>
+                <span class="num-input"><input id="setShort" type="number" min="1" max="60" step="1" value="5"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setLong" data-i18n="setLong">Длинный отдых</label>
+                <span class="num-input"><input id="setLong" type="number" min="1" max="120" step="1" value="20"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setStreak" data-i18n="setStreak">Тактов до длинного отдыха</label>
+                <span class="num-input"><input id="setStreak" type="number" min="2" max="12" step="1" value="3"></span>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="dataTitle">Данные</div>
+              <div class="data-row">
+                <button class="btn" type="button" id="exportBtn" data-i18n="exportBtn">Экспорт</button>
+                <button class="btn" type="button" id="importBtn" data-i18n="importBtn">Импорт</button>
+              </div>
+              <div class="data-note" data-i18n="dataNote">Резервная копия в JSON — на случай очистки кэша браузера</div>
+              <input type="file" id="importFile" accept="application/json,.json">
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="appTitle">Приложение</div>
+              <div class="app-row">
+                <button class="btn" type="button" id="installBtn" data-i18n="installBtn">Установить</button>
+              </div>
+              <div class="app-status" id="appStatus" data-i18n="appOnline">Работает в браузере.</div>
+              <div class="update-bar" id="updateBar">
+                <span class="ub-text" data-i18n="updateText">Доступна новая версия</span>
+                <button class="btn primary sm" type="button" id="updateBtn" data-i18n="updateBtn">Обновить</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="card daily-card">
+        <div class="report-head">
+          <h2 data-i18n="dailyTitle">Статистика за день</h2>
+          <span class="muted" id="dailyDate"></span>
+        </div>
+        <div class="daily-grid" id="dailyGrid"></div>
+        <div class="split">
+          <div class="split-bar" id="splitBar"></div>
+          <div class="split-legend">
+            <span><i class="dot f"></i><span data-i18n="legendFocus">фокус</span></span>
+            <span><i class="dot b"></i><span data-i18n="legendBreak">отдых</span></span>
+          </div>
+        </div>
+        <div class="dnote muted" id="dailyNote"></div>
+        <div class="daily-tasks" id="dailyTasks"></div>
+      </section>
+
+      <section class="card report-card">
+        <div class="report-head">
+          <h2 data-i18n="report">Отчёт</h2>
+          <button class="btn sm" type="button" id="detailsBtn" data-i18n="details">Подробнее</button>
+        </div>
+        <div class="period period-chips">
+          <button class="chip" type="button" data-period="7" data-i18n="p7">7 дней</button>
+          <button class="chip" type="button" data-period="30" data-i18n="p30">30 дней</button>
+          <button class="chip" type="button" data-period="all" data-i18n="pAll">Всё время</button>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="split-legend">
+          <span><i class="dot f"></i><span data-i18n="legendFocus">фокус</span></span>
+          <span><i class="dot b"></i><span data-i18n="legendBreak">отдых</span></span>
+        </div>
+        <div class="metrics" id="metrics"></div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="card tasks-card">
+        <div class="tasks-head">
+          <h2 data-i18n="tasks">Задачи</h2>
+          <div class="tasks-tools">
+            <div class="filters" id="filters">
+              <button class="chip" type="button" data-filter="all" data-i18n="all">Все</button>
+              <button class="chip" type="button" data-filter="active" data-i18n="active">Активные</button>
+              <button class="chip" type="button" data-filter="important" data-i18n="important">Важные</button>
+              <button class="chip" type="button" data-filter="done" data-i18n="done">Выполненные</button>
+            </div>
+            <div class="view-switch" id="viewSwitch">
+              <button class="chip" type="button" data-view="list" data-i18n="vList">Список</button>
+              <button class="chip" type="button" data-view="board" data-i18n="vBoard">Доска</button>
+              <button class="chip" type="button" data-view="matrix" data-i18n="vMatrix">Матрица</button>
+            </div>
+          </div>
+        </div>
+
+        <form class="add-row" id="addForm" autocomplete="off">
+          <input id="newTitle" type="text" placeholder="Что нужно сделать?" data-i18n-ph="addPlaceholder">
+          <div class="add-opts">
+            <button class="chip flag" type="button" id="flagImportant" data-active="false">★ <span data-i18n="importantWord">Важно</span></button>
+            <button class="chip flag" type="button" id="flagUrgent" data-active="false">⚡ <span data-i18n="urgentWord">Срочно</span></button>
+            <label class="est"><input id="newEstimate" type="number" min="0" max="600" step="5" value="30"><span data-i18n="minShort">мин</span></label>
+            <button class="btn primary sm" type="submit" data-i18n="add">Добавить</button>
+          </div>
+        </form>
+
+        <div class="list-wrap" id="listWrap">
+          <ul class="task-list" id="taskList"></ul>
+          <div class="empty" id="emptyState" data-i18n="noTasks">Пока пусто. Добавьте первую задачу и включите таймер.</div>
+        </div>
+
+        <div class="board" id="board" hidden></div>
+
+        <div class="matrix" id="matrix" hidden></div>
+        <div class="mhint" id="matrixHint" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot"><span data-i18n="footNote">Данные хранятся только на вашем устройстве.</span></footer>
+</div>
+
+<dialog id="editDialog">
+  <form id="editForm">
+    <h3 data-i18n="editTitle">Редактировать задачу</h3>
+    <input id="editTitleInput" type="text" maxlength="200">
+    <textarea id="editNote" rows="3" placeholder="Заметка или комментарий к задаче" data-i18n-ph="notePlaceholder"></textarea>
+    <div class="add-opts">
+      <button class="chip flag" type="button" id="editImportant" data-active="false">★ <span data-i18n="importantWord">Важно</span></button>
+      <button class="chip flag" type="button" id="editUrgent" data-active="false">⚡ <span data-i18n="urgentWord">Срочно</span></button>
+      <label class="est"><input id="editEstimate" type="number" min="0" max="600" step="5"><span data-i18n="minShort">мин</span></label>
+    </div>
+    <select id="editStatus" class="status-select" aria-label="Колонка">
+      <option value="queue" data-i18n="colQueue">Очередь</option>
+      <option value="doing" data-i18n="colDoing">В работе</option>
+      <option value="done" data-i18n="colDone">Сделано</option>
+    </select>
+    <div class="dialog-actions">
+      <button class="btn danger" type="button" id="deleteBtn" data-i18n="delete">Удалить</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="button" id="cancelBtn" data-i18n="cancel">Отмена</button>
+        <button class="btn primary" type="submit" data-i18n="save">Сохранить</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="reportDialog">
+  <div class="report-head" style="margin-bottom:12px">
+    <h3 style="margin:0" data-i18n="reportDetails">Отчёт по задачам</h3>
+    <button class="btn sm" type="button" id="closeReportBtn" data-i18n="close">Закрыть</button>
+  </div>
+  <div class="period period-chips">
+    <button class="chip" type="button" data-period="7" data-i18n="p7">7 дней</button>
+    <button class="chip" type="button" data-period="30" data-i18n="p30">30 дней</button>
+    <button class="chip" type="button" data-period="all" data-i18n="pAll">Всё время</button>
+  </div>
+  <div class="rep-summary" id="repSummary"></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-i18n="thTask">Задача</th>
+          <th data-i18n="thDoneAt">Выполнена</th>
+          <th class="num" data-i18n="thEst">План</th>
+          <th class="num" data-i18n="thFact">Факт</th>
+          <th class="num" data-i18n="thDelta">Δ</th>
+          <th class="num" data-i18n="thPoms">Такты</th>
+        </tr>
+      </thead>
+      <tbody id="repBody"></tbody>
+    </table>
+  </div>
+  <div class="rep-empty" id="repEmpty" data-i18n="repEmpty">За этот период нет выполненных задач.</div>
+</dialog>
+
+<dialog id="summaryDialog">
+  <h3 data-i18n="summaryTitle">Итоги дня</h3>
+  <div class="sum-sub" id="sumSub"></div>
+  <div class="sum-grid" id="sumGrid"></div>
+  <div class="sum-line" id="sumLine"></div>
+  <div class="sum-praise" id="sumPraise"></div>
+  <div class="sum-close">
+    <button class="btn primary" type="button" id="sumCloseBtn" data-i18n="sumThanks">Спасибо</button>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog">
+  <h3 id="confTitle"></h3>
+  <p id="confText"></p>
+  <div class="conf-actions">
+    <button class="btn" type="button" id="confCancel" data-i18n="confCancel">Продолжить</button>
+    <button class="btn primary" type="button" id="confOk" data-i18n="confOk">Прервать</button>
+  </div>
+</dialog>
+
+<dialog id="welcomeDialog">
+  <h3 data-i18n="welcomeTitle">Однозадачность — это просто</h3>
+  <p class="wel-lead" data-i18n="welcomeLead"></p>
+  <ul class="wel-list">
+    <li><span class="wel-ico">◐</span><span><b data-i18n="welB1"></b> — <span data-i18n="welB1t"></span></span></li>
+    <li><span class="wel-ico">☑</span><span><b data-i18n="welB2"></b> — <span data-i18n="welB2t"></span></span></li>
+    <li><span class="wel-ico">☕</span><span><b data-i18n="welB3"></b> — <span data-i18n="welB3t"></span></span></li>
+    <li><span class="wel-ico">▤</span><span><b data-i18n="welB4"></b> — <span data-i18n="welB4t"></span></span></li>
+  </ul>
+  <div class="wel-actions">
+    <button class="btn" type="button" id="welCloseBtn" data-i18n="welcomeClose">Понятно</button>
+    <button class="btn primary" type="button" id="welTourBtn" data-i18n="welcomeTour">Показать тур</button>
+  </div>
+</dialog>
+
+<div class="tour" id="tour" hidden>
+  <div class="tour-highlight" id="tourHighlight"></div>
+  <div class="tour-card" id="tourCard">
+    <div class="tour-step" id="tourStepLabel"></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-nav">
+      <button class="btn" type="button" id="tourSkip" data-i18n="tourSkip">Пропустить</button>
+      <div class="tour-right">
+        <button class="btn" type="button" id="tourPrev" data-i18n="tourPrev">Назад</button>
+        <button class="btn primary" type="button" id="tourNext" data-i18n="tourNext">Далее</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'single_task_v1';
+  var CIRC = 2 * Math.PI * 96;
+  var SOUNDS = ['off','white','pink','brown','sea','rain','storm','train'];
+  var THEMES = ['light','dark','creative'];
+  var MODES = ['focus','short','long'];
+  var THEME_ICON = { light:'☀', dark:'🌙', creative:'✨' };
+  var THEME_COLOR = { light:'#f6f7f9', dark:'#12151a', creative:'#fbf7ff' };
+
+  var I18N = {
+    ru: {
+      appName:'Однозадачность', focusOn:'В фокусе:', noFocus:'задача не выбрана',
+      ready:'готов к работе', running:'фокус', paused:'пауза',
+      breakRunning:'отдых', breakPaused:'пауза',
+      start:'Начать', pause:'Пауза', resume:'Продолжить', reset:'Сброс', skip:'Пропустить',
+      startBreak:'Начать отдых', resumeBreak:'Продолжить отдых',
+      min:'мин', minShort:'мин', pomShort:'такт', h:'ч', m:'мин', s:'с',
+      mFocus:'Фокус', mShort:'Короткий отдых', mLong:'Длинный отдых',
+      proposeShort:'Такт закрыт. Предлагаем короткий отдых',
+      proposeLong:'Такты подряд — самое время для длинного отдыха',
+      breakDone:'Отдых закончен — возвращаемся к фокусу',
+      sound:'Звук фокуса', off:'Выкл', white:'Белый шум', pink:'Розовый', brown:'Коричневый',
+      sea:'Море', rain:'Дождь', storm:'Гроза', train:'Поезд',
+      soundNote:'Звуки генерируются в браузере, файлы не загружаются',
+      settingsTimer:'Настройки таймера', setBreaks:'Перерывы',
+      setFocus:'Длительность фокуса', setShort:'Короткий отдых',
+      setLong:'Длинный отдых', setStreak:'Тактов до длинного отдыха',
+      tasks:'Задачи', all:'Все', active:'Активные', important:'Важные', done:'Выполненные',
+      importantWord:'Важно', urgentWord:'Срочно',
+      add:'Добавить', addPlaceholder:'Что нужно сделать?',
+      vList:'Список', vBoard:'Доска', statusLabel:'Колонка',
+      colQueue:'Очередь', colDoing:'В работе', colDone:'Сделано',
+      kEmptyQueue:'Перетащите сюда задачи из списка',
+      kEmptyDoing:'Возьмите задачу в работу',
+      kEmptyDone:'Пока ничего не закрыто',
+      vMatrix:'Матрица',
+      qUI:'Важно и срочно', qIN:'Важно и несрочно',
+      qNU:'Неважно и срочно', qNN:'Неважно и несрочно',
+      mHint:'Перетаскивайте карточки между квадрантами — флаги «Важно» и «Срочно» переключатся сами',
+      mEmpty:'Пусто',
+      noTasks:'Пока пусто. Добавьте первую задачу и включите таймер.',
+      nothingHere:'В этом фильтре задач нет.',
+      footNote:'Данные хранятся только на вашем устройстве. Никаких серверов.',
+      tasksDone:'задач выполнено', tactLabel:'тактов', minFocused:'минут в фокусе',
+      breakTime:'отдых', focusTime:'в фокусе', breaksCount:'перерывов',
+      legendFocus:'фокус', legendBreak:'отдых',
+      editTitle:'Редактировать задачу', notePlaceholder:'Заметка или комментарий к задаче',
+      delete:'Удалить', save:'Сохранить', cancel:'Отмена', confirmDelete:'Удалить задачу?',
+      focusTask:'Сделать текущей', editTask:'Редактировать', delTask:'Удалить',
+      dragTask:'Перетащите, чтобы изменить порядок',
+      themeLight:'Светлая тема', themeDark:'Тёмная тема', themeCreative:'Креативная тема',
+      report:'Отчёт', details:'Подробнее', reportDetails:'Отчёт по задачам', close:'Закрыть',
+      p7:'7 дней', p30:'30 дней', pAll:'Всё время',
+      focusedTotal:'Время в фокусе', avgPerTask:'Среднее на задачу', avgCycle:'Средний цикл',
+      accuracy:'Точность оценки', medPerTask:'Медиана на задачу',
+      thTask:'Задача', thDoneAt:'Выполнена', thEst:'План', thFact:'Факт', thDelta:'Δ', thPoms:'Такты',
+      repEmpty:'За этот период нет выполненных задач.',
+      noData:'—', tasksWithTime:'по задачам с учётом времени',
+      dailyTitle:'Статистика за день', vsYesterday:'к вчерашнему дню', planOfDay:'план дня',
+      noTimeToday:'Время за сегодня ещё не набрано', byTasks:'Время по задачам сегодня',
+      restTotal:'Время отдыха',
+      guide:'Как пользоваться',
+      confFocusTitle:'Прервать фокус?',
+      confFocusText:'Текущий такт будет прерван, таймер переключится на выбранный режим. Отработанное время уже учтено в статистике дня.',
+      confBreakTitle:'Прервать отдых?',
+      confBreakText:'Отдых будет прерван, таймер переключится на выбранный режим. Отработанное время уже учтено в статистике дня.',
+      confOk:'Прервать', confCancel:'Продолжить',
+      resumeLeft:'осталось', resumeGo:'Продолжить', resumeDrop:'Начать заново',
+      resumeFocus:'Незаконченный такт', resumeBreak:'Незаконченный отдых',
+      dataTitle:'Данные', exportBtn:'Экспорт', importBtn:'Импорт',
+      dataNote:'Резервная копия в JSON — на случай очистки кэша браузера',
+      appTitle:'Приложение',
+      installBtn:'Установить', installedBtn:'Установлено', offlinePill:'Офлайн',
+      appOnline:'Работает в браузере. Установите — откроется в отдельном окне и без интернета.',
+      appInstalled:'Открывается как отдельное приложение и работает без интернета.',
+      appUnavailable:'Установка недоступна: нужен https или localhost. Офлайн заработает после первого успешного открытия по сети.',
+      updateText:'Доступна новая версия', updateBtn:'Обновить',
+      importTitle:'Импортировать данные?',
+      importText:'Текущие задачи, история и статистика будут заменены содержимым файла. Отменить это действие нельзя.',
+      importOk:'Импортировать',
+      importBadTitle:'Файл не подошёл',
+      importBadText:'Не удалось прочитать данные: файл повреждён или это не резервная копия Однозадачности.',
+      notifyOk:'Понятно',
+      welcomeTitle:'Однозадачность — это просто',
+      welcomeLead:'Один такт — одна задача. Потом короткий отдых. Ничего лишнего.',
+      welB1:'Таймер', welB1t:'круг в центре — нажмите на него, чтобы начать или поставить на паузу',
+      welB2:'Задачи', welB2t:'добавьте дело, отметьте важное, работайте над одной текущей',
+      welB3:'Перерывы', welB3t:'после такта предлагается отдых, после трёх — длинный',
+      welB4:'Итоги', welB4t:'вечером увидите, сколько было фокуса, отдыха и закрытых задач',
+      welcomeTour:'Показать тур', welcomeClose:'Понятно',
+      tourStep:'Шаг', tourOf:'из', tourNext:'Далее', tourPrev:'Назад',
+      tourDone:'Готово', tourSkip:'Пропустить',
+      tour1T:'Таймер', tour1Txt:'Нажмите на круг, чтобы начать такт. Повторное нажатие — пауза. Внутри круга — оставшееся время, ниже можно сбросить или пропустить.',
+      tour2T:'Настройки таймера', tour2Txt:'Здесь длина такта и перерывов: короткий — после каждого такта, длинный — после трёх подряд. Тут же звуки для концентрации.',
+      tour3T:'Задачи', tour3Txt:'Введите дело и нажмите «Добавить». Звёздочка — важно, молния — срочно. Клик по названию делает задачу текущей. Перетаскивайте за ⋮⋮, чтобы менять порядок.',
+      tour4T:'Статистика за день', tour4Txt:'Сколько времени в фокусе и в отдыхе, сколько задач закрыто и тактов отработано. Полоса показывает соотношение фокуса и отдыха.',
+      tour5T:'Отчёт', tour5Txt:'Периоды 7 дней, 30 дней или всё время. «Подробнее» — таблица по каждой задаче: план, факт, отклонение и точность оценки.',
+      stuckLabel:'висит', dayShort:'дн.',
+      summaryTitle:'Итоги дня', sumThanks:'Спасибо', sumFor:'за',
+      sumFocus:'в фокусе', sumBreak:'отдых', sumDone:'задач выполнено', sumTacts:'тактов',
+      sumNoCompare:'предыдущий день был без активности',
+      sumCompare:'к предыдущему дню',
+      praiseGreat:'Сильный день. Ровно то, ради чего всё это.',
+      praiseGood:'Хороший ритм. Продолжайте в том же темпе.',
+      praiseSmall:'Немного — но это тоже шаг. Завтра продолжим.',
+      breakHints:[
+        'Встаньте и посмотрите в окно',
+        'Попейте воды',
+        'Не открывайте ленту',
+        'Пять медленных вдохов и выдохов',
+        'Разомните шею и плечи',
+        'Пройдитесь по комнате',
+        'Переведите взгляд на что-то далёкое',
+        'Отложите телефон экраном вниз'
+      ]
+    },
+    en: {
+      appName:'Single-Tasking', focusOn:'In focus:', noFocus:'no task selected',
+      ready:'ready to focus', running:'focusing', paused:'paused',
+      breakRunning:'break', breakPaused:'paused',
+      start:'Start', pause:'Pause', resume:'Resume', reset:'Reset', skip:'Skip',
+      startBreak:'Start break', resumeBreak:'Resume break',
+      min:'min', minShort:'min', pomShort:'tact', h:'h', m:'min', s:'s',
+      mFocus:'Focus', mShort:'Short break', mLong:'Long break',
+      proposeShort:'Tact finished — short break is suggested',
+      proposeLong:'Several tacts in a row — time for a long break',
+      breakDone:'Break is over — back to focus',
+      sound:'Focus sound', off:'Off', white:'White noise', pink:'Pink', brown:'Brown',
+      sea:'Sea', rain:'Rain', storm:'Thunderstorm', train:'Train',
+      soundNote:'Sounds are generated in your browser, no files are downloaded',
+      settingsTimer:'Timer settings', setBreaks:'Breaks',
+      setFocus:'Focus length', setShort:'Short break',
+      setLong:'Long break', setStreak:'Tacts before long break',
+      tasks:'Tasks', all:'All', active:'Active', important:'Important', done:'Done',
+      importantWord:'Important', urgentWord:'Urgent',
+      add:'Add', addPlaceholder:'What needs to be done?',
+      vList:'List', vBoard:'Board', statusLabel:'Column',
+      colQueue:'Queue', colDoing:'In progress', colDone:'Done',
+      kEmptyQueue:'Drag tasks here from the list',
+      kEmptyDoing:'Take a task into work',
+      kEmptyDone:'Nothing closed yet',
+      vMatrix:'Matrix',
+      qUI:'Important & urgent', qIN:'Important, not urgent',
+      qNU:'Not important, urgent', qNN:'Not important, not urgent',
+      mHint:'Drag cards between quadrants — the Important and Urgent flags switch automatically',
+      mEmpty:'Empty',
+      noTasks:'Nothing yet. Add your first task and start the timer.',
+      nothingHere:'No tasks in this filter.',
+      footNote:'All data stays on your device. No servers.',
+      tasksDone:'tasks done', tactLabel:'tacts', minFocused:'minutes focused',
+      breakTime:'break', focusTime:'focus', breaksCount:'breaks',
+      legendFocus:'focus', legendBreak:'break',
+      editTitle:'Edit task', notePlaceholder:'Note or comment for this task',
+      delete:'Delete', save:'Save', cancel:'Cancel', confirmDelete:'Delete this task?',
+      focusTask:'Focus on this', editTask:'Edit', delTask:'Delete',
+      dragTask:'Drag to reorder',
+      themeLight:'Light theme', themeDark:'Dark theme', themeCreative:'Creative theme',
+      report:'Report', details:'Details', reportDetails:'Task report', close:'Close',
+      p7:'7 days', p30:'30 days', pAll:'All time',
+      focusedTotal:'Focused time', avgPerTask:'Average per task', avgCycle:'Average cycle',
+      accuracy:'Estimate accuracy', medPerTask:'Median per task',
+      thTask:'Task', thDoneAt:'Completed', thEst:'Plan', thFact:'Actual', thDelta:'Δ', thPoms:'Tacts',
+      repEmpty:'No completed tasks in this period.',
+      noData:'—', tasksWithTime:'over tasks with tracked time',
+      dailyTitle:'Daily statistics', vsYesterday:'vs yesterday', planOfDay:'day plan',
+      noTimeToday:'No focus time tracked today yet', byTasks:'Time by task today',
+      restTotal:'Break time',
+      guide:'How to use',
+      confFocusTitle:'Interrupt focus?',
+      confFocusText:'The current tact will be interrupted and the timer will switch mode. Elapsed time is already counted in daily statistics.',
+      confBreakTitle:'Interrupt break?',
+      confBreakText:'The break will be interrupted and the timer will switch mode. Elapsed time is already counted in daily statistics.',
+      confOk:'Interrupt', confCancel:'Keep going',
+      resumeLeft:'left', resumeGo:'Resume', resumeDrop:'Start over',
+      resumeFocus:'Unfinished tact', resumeBreak:'Unfinished break',
+      dataTitle:'Data', exportBtn:'Export', importBtn:'Import',
+      dataNote:'JSON backup in case the browser cache is cleared',
+      appTitle:'Application',
+      installBtn:'Install', installedBtn:'Installed', offlinePill:'Offline',
+      appOnline:'Running in the browser. Install it to open in its own window and work offline.',
+      appInstalled:'Opens as a standalone application and works without internet.',
+      appUnavailable:'Installation unavailable: https or localhost required. Offline mode starts after the first successful load online.',
+      updateText:'A new version is available', updateBtn:'Update',
+      importTitle:'Import data?',
+      importText:'Current tasks, history and statistics will be replaced by the file contents. This cannot be undone.',
+      importOk:'Import',
+      importBadTitle:'Wrong file',
+      importBadText:'Could not read the data: the file is damaged or is not a Single-Tasking backup.',
+      notifyOk:'Got it',
+      welcomeTitle:'Single-Tasking is simple',
+      welcomeLead:'One tact, one task. Then a short break. Nothing extra.',
+      welB1:'Timer', welB1t:'the circle in the middle — click it to start or pause',
+      welB2:'Tasks', welB2t:'add a task, mark the important ones, work on one current task',
+      welB3:'Breaks', welB3t:'a short break is suggested after each tact, a long one after three',
+      welB4:'Summary', welB4t:'see how much focus, break and closed tasks you had',
+      welcomeTour:'Show tour', welcomeClose:'Got it',
+      tourStep:'Step', tourOf:'of', tourNext:'Next', tourPrev:'Back',
+      tourDone:'Done', tourSkip:'Skip',
+      tour1T:'Timer', tour1Txt:'Click the circle to start a tact. Click again to pause. Remaining time is inside; below you can reset or skip.',
+      tour2T:'Timer settings', tour2Txt:'Tact and break lengths: short after every tact, long after three in a row. Sound scenes for focus are here too.',
+      tour3T:'Tasks', tour3Txt:'Type a task and press Add. Star means important, lightning means urgent. Clicking the title makes it current. Drag by ⋮⋮ to reorder.',
+      tour4T:'Daily statistics', tour4Txt:'Focus and break time, closed tasks and finished tacts. The bar shows the focus-to-break ratio.',
+      tour5T:'Report', tour5Txt:'Periods: 7 days, 30 days or all time. Details opens a table per task: plan, actual, deviation and estimate accuracy.',
+      stuckLabel:'open', dayShort:'d',
+      summaryTitle:'Day summary', sumThanks:'Thanks', sumFor:'for',
+      sumFocus:'focus', sumBreak:'break', sumDone:'tasks done', sumTacts:'tacts',
+      sumNoCompare:'previous day had no activity',
+      sumCompare:'vs previous day',
+      praiseGreat:'Strong day. Exactly what it is all about.',
+      praiseGood:'Good rhythm. Keep it going.',
+      praiseSmall:'A little, but still a step. Continue tomorrow.',
+      breakHints:[
+        'Stand up and look out the window',
+        'Drink some water',
+        'Do not open the feed',
+        'Five slow breaths',
+        'Stretch your neck and shoulders',
+        'Walk around the room',
+        'Look at something far away',
+        'Put your phone face down'
+      ]
+    }
+  };
+
+  var WD = { ru:['вс','пн','вт','ср','чт','пт','сб'], en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] };
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function esc(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  var s = load();
+  var T = { mode:'focus', running:false, remaining:0, total:0, last:0, timer:null };
+  var A = { ctx:null, master:null, buffers:{}, nodes:[], timers:[] };
+  var dragId = null, editId = null, saveAcc = 0;
+  var HINT_IDX = 0, HINT_TIMER = null;
+  var TOUR_IDX = 0, TOUR_STEPS = 5;
+
+  /* ---------- storage ---------- */
+  function load(){
+    var raw = {};
+    try { raw = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ raw = {}; }
+    return migrate(raw);
+  }
+
+  /* приведение любого снимка состояния к актуальной схеме */
+  function migrate(raw){
+    raw = (raw && typeof raw === 'object') ? raw : {};
+    var st = { lang:'ru', theme:null, minutes:25, shortBreak:5, longBreak:20, tactsBeforeLong:3,
+               streak:0, volume:35, sound:'off', filter:'all', view:'list', period:'7', settingsOpen:false, lastSummary:'',
+               tasks:[], stats:{}, history:[], focusTaskId:null, timer:null };
+    for (var k in raw){ if (Object.prototype.hasOwnProperty.call(raw, k)) st[k] = raw[k]; }
+    if (!Array.isArray(st.tasks)) st.tasks = [];
+    if (!Array.isArray(st.history)) st.history = [];
+    if (!st.stats || typeof st.stats !== 'object') st.stats = {};
+    st.minutes = clamp(st.minutes, 1, 180, 25);
+    st.shortBreak = clamp(st.shortBreak, 1, 60, 5);
+    st.longBreak = clamp(st.longBreak, 1, 120, 20);
+    st.tactsBeforeLong = clamp(st.tactsBeforeLong, 2, 12, 3);
+    st.streak = clamp(st.streak, 0, 1000, 0);
+    if (SOUNDS.indexOf(st.sound) < 0) st.sound = 'off';
+    if (THEMES.indexOf(st.theme) < 0){
+      st.theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    if (['all','active','important','done'].indexOf(st.filter) < 0) st.filter = 'all';
+    if (['7','30','all'].indexOf(st.period) < 0) st.period = '7';
+
+    /* переносим прежние счётчики в новые поля */
+    for (var ti=0; ti<st.tasks.length; ti++){
+      var tk = st.tasks[ti];
+      if (tk.doneTacts === undefined && tk.donePoms !== undefined) tk.doneTacts = tk.donePoms;
+      if (!tk.spentByDay || typeof tk.spentByDay !== 'object') tk.spentByDay = {};
+      /* оценка раньше хранилась в тактах — переводим в минуты */
+      if (tk.estimateMin === undefined){
+        tk.estimateMin = (tk.estimate || 0) * (st.minutes || 25);
+      }
+      /* статус доски появился позже: выводим из флага выполнения */
+      if (['queue','doing','done'].indexOf(tk.status) < 0){
+        tk.status = tk.done ? 'done' : 'queue';
+      }
+      tk.done = (tk.status === 'done');
+    }
+    for (var hi=0; hi<st.history.length; hi++){
+      var he = st.history[hi];
+      if (he.tacts === undefined && he.poms !== undefined) he.tacts = he.poms;
+      if (he.tactMin === undefined) he.tactMin = 25;
+      if (he.estimateMin === undefined){
+        he.estimateMin = (he.estimate || 0) * (he.tactMin || 25);
+      }
+    }
+    for (var sk in st.stats){
+      if (!Object.prototype.hasOwnProperty.call(st.stats, sk)) continue;
+      var sd = st.stats[sk];
+      if (!sd) continue;
+      if (sd.tacts === undefined) sd.tacts = sd.pomodoros || 0;
+      if (sd.breakMs === undefined) sd.breakMs = 0;
+      if (sd.breaks === undefined) sd.breaks = 0;
+    }
+    return st;
+  }
+  function clamp(v, min, max, def){
+    v = parseInt(v, 10);
+    if (isNaN(v)) return def;
+    return Math.max(min, Math.min(max, v));
+  }
+  var SKIP_SAVE = false;
+  function save(){
+    if (SKIP_SAVE) return;
+    try {
+      /* снимок таймера, чтобы пережить перезагрузку страницы */
+      if (T.remaining > 0 && T.remaining < T.total){
+        s.timer = {
+          mode: T.mode,
+          remaining: Math.round(T.remaining),
+          total: T.total,
+          running: !!T.running,
+          savedAt: Date.now()
+        };
+      } else {
+        s.timer = null;
+      }
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch(e){}
+  }
+  function t(k){
+    var d = I18N[s.lang] || I18N.ru;
+    return d[k] !== undefined ? d[k] : (I18N.ru[k] !== undefined ? I18N.ru[k] : k);
+  }
+  /* «1 такт / 2 такта / 5 тактов» */
+  function tactWord(n){
+    n = Math.abs(Math.round(n || 0));
+    if (s.lang === 'en') return n === 1 ? 'tact' : 'tacts';
+    var a = n % 100, b = n % 10;
+    if (a > 10 && a < 20) return 'тактов';
+    if (b === 1) return 'такт';
+    if (b >= 2 && b <= 4) return 'такта';
+    return 'тактов';
+  }
+
+  /* ---------- dates & stats ---------- */
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function dayStats(k){
+    if (!s.stats[k]) s.stats[k] = { focusedMs:0, breakMs:0, done:0, tacts:0, breaks:0 };
+    var d = s.stats[k];
+    d.focusedMs = d.focusedMs || 0; d.done = d.done || 0;
+    d.breakMs = d.breakMs || 0; d.breaks = d.breaks || 0;
+    if (d.tacts === undefined) d.tacts = d.pomodoros || 0;
+    return d;
+  }
+
+  function fmtDur(ms){
+    if (!ms || ms < 1000) return t('noData');
+    var total = Math.round(ms / 1000);
+    var hh = Math.floor(total / 3600);
+    var mm = Math.floor((total % 3600) / 60);
+    if (hh > 0) return hh + ' ' + t('h') + (mm ? ' ' + mm + ' ' + t('m') : '');
+    if (mm > 0) return mm + ' ' + t('m');
+    return total + ' ' + t('s');
+  }
+  function fmtMin(ms){ return Math.round((ms || 0) / 60000); }
+  function fmtDate(ms){
+    var d = new Date(ms);
+    return pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + String(d.getFullYear()).slice(2) +
+           ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  /* ---------- theme & i18n ---------- */
+  function applyTheme(){
+    document.documentElement.setAttribute('data-theme', s.theme);
+    var btn = $('themeBtn');
+    btn.textContent = THEME_ICON[s.theme] || '☀';
+    btn.title = t('theme' + s.theme.charAt(0).toUpperCase() + s.theme.slice(1));
+    $('metaTheme').setAttribute('content', THEME_COLOR[s.theme] || '#f6f7f9');
+  }
+  function cycleTheme(){
+    var i = THEMES.indexOf(s.theme);
+    s.theme = THEMES[(i + 1) % THEMES.length];
+    save(); applyTheme();
+  }
+  function applyI18n(){
+    document.documentElement.lang = s.lang;
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i=0;i<nodes.length;i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+    var phs = document.querySelectorAll('[data-i18n-ph]');
+    for (var j=0;j<phs.length;j++) phs[j].setAttribute('placeholder', t(phs[j].getAttribute('data-i18n-ph')));
+    $('langBtn').textContent = s.lang === 'ru' ? 'EN' : 'RU';
+    applyTheme();
+  }
+
+  /* ---------- timer ---------- */
+  function modeMinutes(m){
+    if (m === 'short') return s.shortBreak;
+    if (m === 'long') return s.longBreak;
+    return s.minutes;
+  }
+  function fmt(ms){
+    var total = Math.max(0, Math.ceil(ms/1000));
+    return pad(Math.floor(total/60)) + ':' + pad(total%60);
+  }
+  function faviconUri(inner){
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' + inner + '</svg>');
+  }
+  function setFavicon(){
+    var link = $('favLink');
+    if (!link) return;
+    if (!T.running && T.remaining >= T.total){
+      link.href = faviconUri('<circle cx="16" cy="16" r="13" fill="#4c6ef5"/>' +
+                             '<path d="M16 3a13 13 0 0 0 0 26z" fill="#ffffff" opacity="0.85"/>');
+      return;
+    }
+    var color = (T.mode === 'focus') ? '#4c6ef5' : '#2f9e6f';
+    var frac = T.total > 0 ? Math.max(0, Math.min(1, T.remaining / T.total)) : 1;
+    var c = 2 * Math.PI * 11;
+    var dash = (c * frac).toFixed(2);
+    link.href = faviconUri(
+      '<circle cx="16" cy="16" r="11" fill="none" stroke="#e3e7ef" stroke-width="5"/>' +
+      '<circle cx="16" cy="16" r="11" fill="none" stroke="' + color + '" stroke-width="5" stroke-linecap="round" ' +
+      'stroke-dasharray="' + dash + ' ' + (c - dash).toFixed(2) + '" transform="rotate(-90 16 16)"/>'
+    );
+  }
+
+  function updateTimerUI(){
+    $('timeLabel').textContent = fmt(T.remaining);
+    var frac = T.total > 0 ? (T.remaining / T.total) : 0;
+    var fg = $('ringFg');
+    fg.style.strokeDasharray = CIRC.toFixed(1);
+    fg.style.strokeDashoffset = (CIRC * (1 - frac)).toFixed(1);
+
+    $('timerCard').setAttribute('data-mode', T.mode);
+
+    var hint;
+    if (T.mode === 'focus'){
+      hint = T.running ? t('running') : (T.remaining < T.total ? t('paused') : t('ready'));
+    } else {
+      hint = T.running ? t('breakRunning') : (T.remaining < T.total ? t('breakPaused') : t('breakRunning'));
+    }
+    $('dialHint').textContent = hint;
+    document.title = (T.running ? fmt(T.remaining) + ' · ' : '') + t('appName');
+    setFavicon();
+    renderModeNote();
+    updateModeChips();
+    updateButtons();
+  }
+  function updateModeChips(){
+    var chips = document.querySelectorAll('#modeChips .chip');
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('data-active', chips[i].getAttribute('data-mode') === T.mode ? 'true' : 'false');
+    }
+  }
+  function breakHints(){
+    var d = I18N[s.lang] || I18N.ru;
+    var h = d.breakHints || I18N.ru.breakHints;
+    return h || [];
+  }
+  function renderModeNote(){
+    var el = $('modeNote');
+    if (T.mode === 'focus'){ el.textContent = ''; return; }
+    var hints = breakHints();
+    if (!T.running && T.remaining >= T.total){
+      el.textContent = (T.mode === 'long') ? t('proposeLong') : t('proposeShort');
+      return;
+    }
+    if (!hints.length){ el.textContent = ''; return; }
+    if (HINT_IDX >= hints.length) HINT_IDX = 0;
+    el.textContent = hints[HINT_IDX];
+  }
+  function updateButtons(){
+    var b = $('startBtn');
+    if (T.running){
+      b.textContent = t('pause');
+    } else if (T.mode === 'focus'){
+      b.textContent = T.remaining < T.total ? t('resume') : t('start');
+    } else {
+      b.textContent = T.remaining < T.total ? t('resumeBreak') : t('startBreak');
+    }
+  }
+  function updatePresets(){
+    var chips = document.querySelectorAll('#presets .chip[data-min]');
+    for (var i=0;i<chips.length;i++){
+      var m = parseInt(chips[i].getAttribute('data-min'), 10);
+      chips[i].setAttribute('data-active', m === s.minutes ? 'true' : 'false');
+    }
+    $('customMin').value = s.minutes;
+    $('setFocus').value = s.minutes;
+    $('setShort').value = s.shortBreak;
+    $('setLong').value = s.longBreak;
+    $('setStreak').value = s.tactsBeforeLong;
+  }
+  function stopTicking(){ if (T.timer){ clearInterval(T.timer); T.timer = null; } }
+  function resetTimer(){
+    hideResume();
+    stopTicking();
+    T.running = false;
+    T.total = modeMinutes(T.mode) * 60000;
+    T.remaining = T.total;
+    updateTimerUI();
+  }
+  function applyMode(m){
+    save();                 /* фиксируем уже набранный прогресс в статистике */
+    stopTicking();
+    T.running = false;
+    T.mode = m;
+    resetTimer();
+    save();
+    renderAll();
+  }
+  function setMode(m){
+    if (MODES.indexOf(m) < 0 || m === T.mode) return;
+    var hasProgress = T.running || T.remaining < T.total;
+    if (!hasProgress){ applyMode(m); return; }
+
+    var wasBreak = (T.mode !== 'focus');
+    askConfirm(
+      wasBreak ? t('confBreakTitle') : t('confFocusTitle'),
+      wasBreak ? t('confBreakText') : t('confFocusText')
+    ).then(function(ok){
+      if (ok) applyMode(m); else updateTimerUI();
+    });
+  }
+  function setMinutes(m){
+    m = clamp(m, 1, 180, s.minutes);
+    s.minutes = m;
+    if (T.mode === 'focus') resetTimer();
+    save(); updatePresets();
+  }
+  function startTimer(){
+    hideResume();
+    if (T.running) return;
+    if (T.remaining <= 0) T.remaining = T.total;
+    T.running = true; T.last = performance.now();
+    stopTicking();
+    T.timer = setInterval(tick, 250);
+    updateTimerUI();
+  }
+  function pauseTimer(){
+    if (!T.running) return;
+    T.running = false; stopTicking();
+    updateTimerUI(); save();
+  }
+  function skipSession(){
+    stopTicking(); T.running = false;
+    T.remaining = T.total;
+    updateTimerUI();
+  }
+  function tick(){
+    if (!T.running) return;
+    var now = performance.now(), delta = now - T.last;
+    T.last = now;
+    if (delta < 0) delta = 0;
+    if (delta > 2000) delta = 2000;
+    if (delta > T.remaining) delta = T.remaining;
+    T.remaining -= delta;
+    if (T.mode === 'focus') addFocus(delta); else addBreak(delta);
+    saveAcc += delta;
+    if (saveAcc > 5000){ saveAcc = 0; save(); }
+    if (T.remaining <= 1){ finishSession(); return; }
+    updateTimerUI();
+  }
+  function addFocus(ms){
+    var key = todayKey();
+    dayStats(key).focusedMs += ms;
+    var task = getFocusTask();
+    if (task){
+      task.spentMs = (task.spentMs || 0) + ms;
+      if (!task.spentByDay) task.spentByDay = {};
+      task.spentByDay[key] = (task.spentByDay[key] || 0) + ms;
+    }
+  }
+  function addBreak(ms){
+    dayStats(todayKey()).breakMs += ms;
+  }
+
+  /* ---------- восстановление таймера после перезагрузки ---------- */
+  var RESUME_CREDIT_MS = 120000;   /* максимум, что засчитываем «за кадром» */
+
+  function showResume(remaining){
+    $('resumeText').textContent =
+      (T.mode === 'focus' ? t('resumeFocus') : t('resumeBreak')) + ' — ' + t('resumeLeft') + ' ' + fmt(remaining);
+    $('resumeBar').classList.add('show');
+  }
+  function hideResume(){ $('resumeBar').classList.remove('show'); }
+
+  function restoreTimer(){
+    var tm = s.timer;
+    s.timer = null;
+    if (!tm || MODES.indexOf(tm.mode) < 0) return false;
+
+    var total = tm.total || (modeMinutes(tm.mode) * 60000);
+    var remaining = Math.max(0, Math.round(tm.remaining || 0));
+    if (!total || remaining <= 0) return false;
+
+    if (tm.running && tm.savedAt){
+      var elapsed = Date.now() - tm.savedAt;
+      if (elapsed > 0){
+        var credited = Math.min(elapsed, RESUME_CREDIT_MS, remaining);
+        remaining -= credited;
+        if (credited > 0){
+          if (tm.mode === 'focus') addFocus(credited); else addBreak(credited);
+        }
+      }
+    }
+    if (remaining <= 1000) return false;
+
+    stopTicking();
+    T.running = false;
+    T.mode = tm.mode;
+    T.total = total;
+    T.remaining = remaining;
+    showResume(remaining);
+    return true;
+  }
+
+  function finishSession(){
+    stopTicking();
+    T.running = false;
+    var key = todayKey();
+
+    if (T.mode === 'focus'){
+      var d = dayStats(key);
+      d.tacts += 1;
+      var task = getFocusTask();
+      if (task) task.doneTacts = ((task.doneTacts || task.donePoms) || 0) + 1;
+
+      s.streak = (s.streak || 0) + 1;
+      var isLong = s.tactsBeforeLong > 0 && (s.streak % s.tactsBeforeLong === 0);
+      chime();                       /* звук завершения такта */
+      T.mode = isLong ? 'long' : 'short';
+      T.total = modeMinutes(T.mode) * 60000;
+      T.remaining = T.total;
+      HINT_IDX = Math.floor(Math.random() * Math.max(1, breakHints().length));
+      save(); renderAll();
+      return;
+    }
+
+    /* завершился отдых */
+    dayStats(key).breaks += 1;
+    if (T.mode === 'long') s.streak = 0;
+    chime();
+    T.mode = 'focus';
+    T.total = modeMinutes('focus') * 60000;
+    T.remaining = T.total;
+    save(); renderAll();
+  }
+
+  /* ---------- audio ---------- */
+  function ensureCtx(){
+    if (!A.ctx){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try { A.ctx = new Ctx(); } catch(e){ return null; }
+    }
+    if (A.ctx.state === 'suspended'){ try { A.ctx.resume(); } catch(e){} }
+    return A.ctx;
+  }
+
+  function noiseBuffer(type){
+    if (A.buffers[type]) return A.buffers[type];
+    var ctx = A.ctx;
+    var len = Math.floor(ctx.sampleRate * 3);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    var b0=0, b1=0, b2=0, last=0, i, w;
+    for (i=0;i<len;i++){
+      w = Math.random()*2 - 1;
+      if (type === 'white') d[i] = w * 0.35;
+      else if (type === 'brown'){ last = (last + 0.02*w) / 1.02; d[i] = last * 3.4; }
+      else { b0 = 0.99765*b0 + w*0.0990460; b1 = 0.96300*b1 + w*0.2965164; b2 = 0.57000*b2 + w*1.0526913; d[i] = (b0+b1+b2+w*0.1848)*0.11; }
+    }
+    for (i=0;i<len;i++){ if (d[i] > 1) d[i] = 1; else if (d[i] < -1) d[i] = -1; }
+    A.buffers[type] = buf;
+    return buf;
+  }
+
+  function clickTick(){
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+
+    var n = ctx.createBufferSource();
+    n.buffer = noiseBuffer('white');
+    var bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 1.4;
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.linearRampToValueAtTime(0.055, now + 0.002);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    n.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+    n.start(now); n.stop(now + 0.05);
+    n.onended = function(){ try{ n.disconnect(); bp.disconnect(); ng.disconnect(); } catch(e){} };
+
+    var o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(560, now);
+    o.frequency.exponentialRampToValueAtTime(190, now + 0.028);
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, now);
+    og.gain.linearRampToValueAtTime(0.042, now + 0.002);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    o.connect(og); og.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.06);
+    o.onended = function(){ try{ o.disconnect(); og.disconnect(); } catch(e){} };
+  }
+
+  function track(n){ A.nodes.push(n); return n; }
+  function loopSrc(type){
+    var ctx = A.ctx;
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(type);
+    src.loop = true;
+    return track(src);
+  }
+  function masterGain(){
+    var g = A.ctx.createGain();
+    g.gain.value = 0.55 * (s.volume / 100);
+    g.connect(A.ctx.destination);
+    return track(g);
+  }
+
+  function stopAmbient(){
+    for (var i=0;i<A.timers.length;i++){ clearTimeout(A.timers[i]); clearInterval(A.timers[i]); }
+    A.timers = [];
+    for (var j=0;j<A.nodes.length;j++){
+      var n = A.nodes[j];
+      if (n && typeof n.stop === 'function'){ try { n.stop(); } catch(e){} }
+      if (n && typeof n.disconnect === 'function'){ try { n.disconnect(); } catch(e){} }
+    }
+    A.nodes = [];
+    A.master = null;
+  }
+
+  function plainNoise(type){
+    var g = A.ctx.createGain(); g.gain.value = 0.75;
+    var src = loopSrc(type);
+    src.connect(g); g.connect(A.master); track(g);
+    src.start();
+  }
+
+  function sea(){
+    var ctx = A.ctx, master = A.master;
+    var src = loopSrc('brown');
+    var lp = track(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = 780; lp.Q.value = 0.6;
+    var g = track(ctx.createGain()); g.gain.value = 0.55;
+    var lfo = track(ctx.createOscillator()); lfo.type = 'sine'; lfo.frequency.value = 0.085;
+    var lg = track(ctx.createGain()); lg.gain.value = 0.42;
+    lfo.connect(lg); lg.connect(g.gain);
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start(); lfo.start();
+
+    var foam = loopSrc('white');
+    var bp = track(ctx.createBiquadFilter()); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.8;
+    var fg = track(ctx.createGain()); fg.gain.value = 0.035;
+    var lfo2 = track(ctx.createOscillator()); lfo2.type = 'sine'; lfo2.frequency.value = 0.11;
+    var lg2 = track(ctx.createGain()); lg2.gain.value = 0.03;
+    lfo2.connect(lg2); lg2.connect(fg.gain);
+    foam.connect(bp); bp.connect(fg); fg.connect(master);
+    foam.start(); lfo2.start();
+  }
+
+  function rain(level){
+    var ctx = A.ctx, master = A.master;
+    var src = loopSrc('white');
+    var hp = track(ctx.createBiquadFilter()); hp.type = 'highpass'; hp.frequency.value = 850;
+    var lp = track(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = 7800;
+    var g = track(ctx.createGain()); g.gain.value = level || 0.5;
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master);
+    src.start();
+
+    var rum = loopSrc('brown');
+    var rlp = track(ctx.createBiquadFilter()); rlp.type = 'lowpass'; rlp.frequency.value = 260;
+    var rg = track(ctx.createGain()); rg.gain.value = 0.16;
+    rum.connect(rlp); rlp.connect(rg); rg.connect(master);
+    rum.start();
+
+    function drop(){
+      if (!A.ctx) return;
+      var now = A.ctx.currentTime;
+      var dsrc = A.ctx.createBufferSource(); dsrc.buffer = noiseBuffer('white');
+      var bp = A.ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 2200 + Math.random()*2600; bp.Q.value = 6;
+      var dg = A.ctx.createGain();
+      dg.gain.setValueAtTime(0.0001, now);
+      dg.gain.linearRampToValueAtTime(0.16, now + 0.004);
+      dg.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      dsrc.connect(bp); bp.connect(dg); dg.connect(A.master);
+      dsrc.start(now); dsrc.stop(now + 0.06);
+      dsrc.onended = function(){ try{ dsrc.disconnect(); bp.disconnect(); dg.disconnect(); } catch(e){} };
+      A.timers.push(setTimeout(drop, 60 + Math.random()*280));
+    }
+    A.timers.push(setTimeout(drop, 300));
+  }
+
+  function rumble(){
+    var ctx = A.ctx;
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuffer('brown');
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(190, now);
+    lp.frequency.exponentialRampToValueAtTime(55, now + 2.4);
+    var g = ctx.createGain();
+    var peak = 0.55 + Math.random()*0.4;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.10);
+    g.gain.exponentialRampToValueAtTime(peak*0.35, now + 0.85);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    src.connect(lp); lp.connect(g); g.connect(A.master);
+    src.start(now); src.stop(now + 3.3);
+    src.onended = function(){ try{ src.disconnect(); lp.disconnect(); g.disconnect(); } catch(e){} };
+  }
+  function scheduleThunder(delay){
+    A.timers.push(setTimeout(function(){
+      if (!A.ctx) return;
+      rumble();
+      if (Math.random() > 0.55) A.timers.push(setTimeout(rumble, 500 + Math.random()*700));
+      scheduleThunder(6000 + Math.random()*12000);
+    }, delay));
+  }
+
+  function train(){
+    var ctx = A.ctx, master = A.master;
+    var src = loopSrc('brown');
+    var lp = track(ctx.createBiquadFilter()); lp.type = 'lowpass'; lp.frequency.value = 250;
+    var g = track(ctx.createGain()); g.gain.value = 0.5;
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start();
+
+    var hum = track(ctx.createOscillator()); hum.type = 'triangle'; hum.frequency.value = 54;
+    var hg = track(ctx.createGain()); hg.gain.value = 0.045;
+    hum.connect(hg); hg.connect(master); hum.start();
+
+    function clack(delay){
+      if (!A.ctx) return;
+      var tt = A.ctx.currentTime + delay;
+      var csrc = A.ctx.createBufferSource(); csrc.buffer = noiseBuffer('white');
+      var bp = A.ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 1000 + Math.random()*500; bp.Q.value = 2.2;
+      var cg = A.ctx.createGain();
+      cg.gain.setValueAtTime(0.0001, tt);
+      cg.gain.linearRampToValueAtTime(0.28, tt + 0.005);
+      cg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.10);
+      csrc.connect(bp); bp.connect(cg); cg.connect(A.master);
+      csrc.start(tt); csrc.stop(tt + 0.12);
+      csrc.onended = function(){ try{ csrc.disconnect(); bp.disconnect(); cg.disconnect(); } catch(e){} };
+    }
+    function beat(){
+      if (!A.ctx) return;
+      clack(0); clack(0.20);
+      A.timers.push(setTimeout(beat, 1450 + Math.random()*90));
+    }
+    A.timers.push(setTimeout(beat, 200));
+  }
+
+  function startSound(type){
+    stopAmbient();
+    if (type === 'off') return;
+    if (!ensureCtx()) return;
+    A.master = masterGain();
+    if (type === 'white' || type === 'pink' || type === 'brown') plainNoise(type);
+    else if (type === 'sea') sea();
+    else if (type === 'rain') rain(0.5);
+    else if (type === 'storm'){ rain(0.42); scheduleThunder(2500 + Math.random()*3000); }
+    else if (type === 'train') train();
+  }
+
+  function chime(){
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    var now = ctx.currentTime, freqs = [660, 880, 1320];
+    for (var i=0;i<freqs.length;i++){
+      var off = i*0.18;
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freqs[i];
+      g.gain.setValueAtTime(0.0001, now+off);
+      g.gain.linearRampToValueAtTime(0.16, now+off+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now+off+0.5);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now+off); o.stop(now+off+0.55);
+    }
+  }
+
+  function updateSoundChips(){
+    var chips = document.querySelectorAll('#soundChips .chip');
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('data-active', chips[i].getAttribute('data-sound') === s.sound ? 'true' : 'false');
+    }
+    $('volume').value = s.volume;
+  }
+  function updateFilterChips(){
+    var chips = document.querySelectorAll('#filters .chip');
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('data-active', chips[i].getAttribute('data-filter') === s.filter ? 'true' : 'false');
+    }
+  }
+  function updatePeriodChips(){
+    var chips = document.querySelectorAll('.period-chips .chip');
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('data-active', chips[i].getAttribute('data-period') === s.period ? 'true' : 'false');
+    }
+  }
+  function applySettings(){
+    var wrap = $('settingsWrap'), btn = $('settingsToggle');
+    if (s.settingsOpen) wrap.classList.add('open'); else wrap.classList.remove('open');
+    btn.setAttribute('aria-expanded', s.settingsOpen ? 'true' : 'false');
+  }
+
+  /* ---------- tasks ---------- */
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function byId(id){
+    for (var i=0;i<s.tasks.length;i++) if (s.tasks[i].id === id) return s.tasks[i];
+    return null;
+  }
+  function getFocusTask(){ return s.focusTaskId ? byId(s.focusTaskId) : null; }
+
+  /* возраст незакрытой задачи в днях */
+  function ageDays(task){
+    if (!task.createdAt) return 0;
+    return Math.floor((Date.now() - task.createdAt) / 86400000);
+  }
+  var STUCK_DAYS = 3;
+
+  function statusOf(task){
+    if (['queue','doing','done'].indexOf(task.status) >= 0) return task.status;
+    return task.done ? 'done' : 'queue';
+  }
+
+  /* порядок: очередь (срочные → застрявшие → обычные) → «в работе» → «сделано».
+     reorder=false сохраняет ручной порядок внутри колонок (после drag на доске) */
+  function normalize(reorder){
+    if (reorder === undefined) reorder = true;
+    var queue = [], doing = [], done = [], i, tk, st, old;
+    for (i=0;i<s.tasks.length;i++){
+      tk = s.tasks[i];
+      st = statusOf(tk);
+      if (st === 'done') done.push(tk);
+      else if (st === 'doing') doing.push(tk);
+      else queue.push(tk);
+    }
+    if (reorder){
+      var uS = [], uF = [], sS = [], sF = [];
+      for (i=0;i<queue.length;i++){
+        tk = queue[i];
+        old = ageDays(tk) > STUCK_DAYS;
+        if (tk.urgent) (old ? uS : uF).push(tk);
+        else (old ? sS : sF).push(tk);
+      }
+      queue = uS.concat(uF, sS, sF);
+    }
+    s.tasks = queue.concat(doing, done);
+  }
+
+  /* ---------- history ---------- */
+  function histEntry(task){
+    return {
+      taskId: task.id,
+      title: task.title,
+      createdAt: task.createdAt || null,
+      doneAt: task.doneAt || Date.now(),
+      spentMs: task.spentMs || 0,
+      estimateMin: task.estimateMin || 0,
+      tacts: (task.doneTacts || task.donePoms) || 0,
+      tactMin: s.minutes,
+      important: !!task.important,
+      urgent: !!task.urgent
+    };
+  }
+  function recordDone(task){
+    for (var i=0;i<s.history.length;i++){
+      if (s.history[i].taskId === task.id) return;
+    }
+    s.history.push(histEntry(task));
+  }
+  function unrecordDone(task){
+    for (var i=s.history.length-1;i>=0;i--){
+      if (s.history[i].taskId === task.id){ s.history.splice(i, 1); return; }
+    }
+  }
+  function syncHistoryTitle(task){
+    for (var i=s.history.length-1;i>=0;i--){
+      if (s.history[i].taskId === task.id){ s.history[i].title = task.title; return; }
+    }
+  }
+  function seedHistory(){
+    for (var i=0;i<s.tasks.length;i++){
+      var task = s.tasks[i];
+      if (task.done) recordDone(task);
+    }
+  }
+
+  /* ---------- report calculations ---------- */
+  function periodStart(){
+    if (s.period === 'all') return 0;
+    var days = parseInt(s.period, 10) || 7;
+    var d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - (days - 1));
+    return d.getTime();
+  }
+  function periodHistory(){
+    var from = periodStart();
+    var out = [];
+    for (var i=0;i<s.history.length;i++){
+      if (s.history[i].doneAt >= from) out.push(s.history[i]);
+    }
+    out.sort(function(a,b){ return b.doneAt - a.doneAt; });
+    return out;
+  }
+  function periodSums(){
+    var from = periodStart(), focus = 0, brk = 0, breaks = 0, tacts = 0;
+    for (var k in s.stats){
+      if (!Object.prototype.hasOwnProperty.call(s.stats, k)) continue;
+      if (from > 0){
+        var parts = k.split('-');
+        var day = new Date(+parts[0], +parts[1] - 1, +parts[2]).getTime();
+        if (day < from) continue;
+      }
+      focus += (s.stats[k].focusedMs || 0);
+      brk += (s.stats[k].breakMs || 0);
+      breaks += (s.stats[k].breaks || 0);
+      tacts += (s.stats[k].tacts || 0);
+    }
+    return { focus: focus, brk: brk, breaks: breaks, tacts: tacts };
+  }
+  function median(arr){
+    if (!arr.length) return 0;
+    var a = arr.slice().sort(function(x,y){ return x - y; });
+    var mid = Math.floor(a.length / 2);
+    return a.length % 2 ? a[mid] : Math.round((a[mid-1] + a[mid]) / 2);
+  }
+  function buildReport(){
+    var hist = periodHistory();
+    var n = hist.length;
+    var spentSum = 0, cycleSum = 0, cycleN = 0, tacts = 0, planMs = 0, timed = 0;
+    var spentArr = [];
+    for (var i=0;i<n;i++){
+      var h = hist[i];
+      var sp = h.spentMs || 0;
+      spentSum += sp;
+      if (sp >= 60000){ timed++; spentArr.push(sp); }
+      tacts += (h.tacts || h.poms) || 0;
+      planMs += (h.estimateMin || 0) * 60000;
+      if (h.createdAt && h.doneAt && h.doneAt > h.createdAt){
+        cycleSum += (h.doneAt - h.createdAt);
+        cycleN++;
+      }
+    }
+    var sums = periodSums();
+    return {
+      hist: hist,
+      count: n,
+      focusMs: sums.focus,
+      breakMs: sums.brk,
+      breaks: sums.breaks,
+      dayTacts: sums.tacts,
+      spentSum: spentSum,
+      avgPerTask: timed ? spentSum / timed : 0,
+      medianPerTask: median(spentArr),
+      avgCycle: cycleN ? cycleSum / cycleN : 0,
+      tacts: tacts,
+      timed: timed,
+      accuracy: (function(){
+        var ok = 0, sum = 0;
+        for (var j=0;j<n;j++){
+          var hh = hist[j];
+          if (!hh.estimateMin || !hh.spentMs) continue;
+          var plan = hh.estimateMin * 60000;
+          var err = Math.abs(hh.spentMs - plan) / plan;
+          if (err > 1) err = 1;
+          sum += (1 - err);
+          ok++;
+        }
+        return ok ? Math.round(sum / ok * 100) : null;
+      })()
+    };
+  }
+
+  /* ---------- render: report card ---------- */
+  function chartDays(){
+    if (s.period === '7') return 7;
+    return 30;
+  }
+  function renderReport(){
+    var bars = $('bars');
+    bars.innerHTML = '';
+    var n = chartDays(), vals = [], dates = [], i, max = 1;
+    for (i=n-1;i>=0;i--){
+      var d = new Date(); d.setDate(d.getDate() - i);
+      dates.push(d);
+      var k = todayKey(d);
+      var f = (s.stats[k] && s.stats[k].focusedMs) || 0;
+      var b = (s.stats[k] && s.stats[k].breakMs) || 0;
+      vals.push({ f: f, b: b });
+      if (f + b > max) max = f + b;
+    }
+    for (i=0;i<n;i++){
+      var col = document.createElement('div'); col.className = 'bar-col';
+      var stack = document.createElement('div'); stack.className = 'bar-stack';
+
+      var bb = document.createElement('i'); bb.className = 'bb';
+      bb.style.height = Math.max(vals[i].b > 0 ? 2 : 0, Math.round(vals[i].b / max * 100)) + '%';
+      var bf = document.createElement('i'); bf.className = 'bf';
+      bf.style.height = Math.max(vals[i].f > 0 ? 2 : 0, Math.round(vals[i].f / max * 100)) + '%';
+
+      stack.appendChild(bb);
+      stack.appendChild(bf);
+      stack.title = dates[i].getDate() + '.' + pad(dates[i].getMonth()+1) +
+                    ' — ' + t('legendFocus') + ': ' + fmtDur(vals[i].f) +
+                    ', ' + t('legendBreak') + ': ' + fmtDur(vals[i].b);
+      col.appendChild(stack);
+
+      if (n === 7){
+        var lab = document.createElement('div'); lab.className = 'bar-label';
+        lab.textContent = (WD[s.lang] || WD.ru)[dates[i].getDay()];
+        col.appendChild(lab);
+      } else if (i % 5 === 0 || i === n - 1){
+        var lab2 = document.createElement('div'); lab2.className = 'bar-label';
+        lab2.textContent = dates[i].getDate() + '.' + pad(dates[i].getMonth()+1);
+        col.appendChild(lab2);
+      }
+      bars.appendChild(col);
+    }
+
+    var rep = buildReport();
+    var rows = [];
+    rows.push(metricRow(t('focusedTotal'), fmtDur(rep.focusMs), 'f'));
+    rows.push(metricRow(t('restTotal'), fmtDur(rep.breakMs), 'b', true));
+    rows.push(metricRow(t('tasksDone'), String(rep.count)));
+    rows.push(metricRow(t('avgPerTask'), fmtDur(rep.avgPerTask)));
+    rows.push(metricRow(t('avgCycle'), fmtDur(rep.avgCycle)));
+    $('metrics').innerHTML = rows.join('');
+
+    updatePeriodChips();
+    renderReportDialog();
+  }
+  function metricRow(k, v, dot, isBreak){
+    return '<div class="metric' + (isBreak ? ' break' : '') + '"><span class="k">' +
+           (dot ? '<i class="dot ' + dot + '"></i>' : '') + k + '</span><span class="v">' + v + '</span></div>';
+  }
+
+  /* ---------- render: report dialog ---------- */
+  function renderReportDialog(){
+    var rep = buildReport();
+
+    var boxes = [];
+    boxes.push(box(rep.count, t('tasksDone')));
+    boxes.push(box(rep.tacts, t('tactLabel')));
+    boxes.push(box(fmtDur(rep.breakMs), t('restTotal'), true));
+    boxes.push(box(fmtDur(rep.medianPerTask), t('medPerTask')));
+    boxes.push(box(rep.accuracy === null ? t('noData') : rep.accuracy + '%', t('accuracy')));
+    $('repSummary').innerHTML = boxes.join('');
+
+    var body = $('repBody');
+    body.innerHTML = '';
+    if (!rep.hist.length){
+      $('repEmpty').style.display = 'block';
+      return;
+    }
+    $('repEmpty').style.display = 'none';
+    for (var i=0;i<rep.hist.length;i++){
+      var h = rep.hist[i];
+      var tr = document.createElement('tr');
+
+      var td1 = document.createElement('td');
+      td1.className = 'title';
+      td1.textContent = h.title;
+      tr.appendChild(td1);
+
+      var td2 = document.createElement('td');
+      td2.textContent = fmtDate(h.doneAt);
+      tr.appendChild(td2);
+
+      var td3 = document.createElement('td');
+      td3.className = 'num';
+      var hTacts = Math.max(1, Math.ceil((h.estimateMin || 0) / (h.tactMin || s.minutes)));
+      td3.textContent = h.estimateMin ? (h.estimateMin + ' ' + t('minShort') + ' · ' + hTacts + ' ' + tactWord(hTacts)) : t('noData');
+      tr.appendChild(td3);
+
+      var td4 = document.createElement('td');
+      td4.className = 'num';
+      td4.textContent = h.spentMs ? fmtDur(h.spentMs) : t('noData');
+      tr.appendChild(td4);
+
+      var td5 = document.createElement('td');
+      td5.className = 'num delta';
+      if (!h.estimateMin || !h.spentMs){
+        td5.textContent = t('noData');
+        td5.classList.add('zero');
+      } else {
+        var diff = h.spentMs - h.estimateMin * 60000;
+        var sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
+        td5.textContent = sign + fmtDur(Math.abs(diff));
+        td5.classList.add(diff > 0 ? 'neg' : (diff < 0 ? 'pos' : 'zero'));
+      }
+      tr.appendChild(td5);
+
+      var td6 = document.createElement('td');
+      td6.className = 'num';
+      var ht = (h.tacts || h.poms) || 0;
+      td6.textContent = ht ? String(ht) : t('noData');
+      tr.appendChild(td6);
+
+      body.appendChild(tr);
+    }
+  }
+  function box(v, k, isBreak){
+    return '<div class="rep-box' + (isBreak ? ' break' : '') + '"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>';
+  }
+
+  /* ---------- статистика за день ---------- */
+  function computeDay(key){
+    var d = dayStats(key);
+    var worked = [];
+    for (var i=0;i<s.tasks.length;i++){
+      var tk = s.tasks[i];
+      var ms = (tk.spentByDay && tk.spentByDay[key]) || 0;
+      if (ms > 0) worked.push({ title: tk.title, ms: ms });
+    }
+    worked.sort(function(a,b){ return b.ms - a.ms; });
+
+    var doneN = 0, planMin = 0, factTacts = 0;
+    for (var j=0;j<s.history.length;j++){
+      var h = s.history[j];
+      if (!h.doneAt) continue;
+      if (todayKey(new Date(h.doneAt)) !== key) continue;
+      doneN++;
+      planMin += (h.estimateMin || 0);
+      factTacts += ((h.tacts || h.poms) || 0);
+    }
+    return { focused: d.focusedMs, brk: d.breakMs, breaks: d.breaks || 0,
+             tacts: d.tacts || 0, done: doneN, worked: worked,
+             planMin: planMin, factTacts: factTacts };
+  }
+
+  function renderDaily(){
+    var key = todayKey();
+    var yd = new Date(); yd.setDate(yd.getDate() - 1);
+    var day = computeDay(key), yday = computeDay(todayKey(yd));
+
+    $('dailyDate').textContent = fmtDate(Date.now()).split(' ')[0];
+
+    var workedMs = 0, i;
+    for (i=0;i<day.worked.length;i++) workedMs += day.worked[i].ms;
+    var avg = day.worked.length ? workedMs / day.worked.length : 0;
+
+    $('dailyGrid').innerHTML =
+      dbox(fmtDur(day.focused), t('focusTime'), 'focus') +
+      dbox(fmtDur(day.brk), t('breakTime'), 'break') +
+      dbox(String(day.done), t('tasksDone')) +
+      dbox(String(day.tacts), t('tactLabel'));
+
+    /* полоса соотношения фокус / отдых */
+    var totalMs = day.focused + day.brk;
+    var bar = $('splitBar');
+    if (totalMs > 0){
+      var fp = Math.round(day.focused / totalMs * 100);
+      bar.innerHTML = '<i class="sf" style="width:' + fp + '%"></i><i class="sb" style="width:' + (100 - fp) + '%"></i>';
+    } else {
+      bar.innerHTML = '';
+    }
+
+    var notes = [];
+    var delta = day.focused - yday.focused;
+    if (day.focused || yday.focused){
+      var sign = delta > 0 ? '+' : (delta < 0 ? '−' : '');
+      var absStr = Math.abs(delta) < 60000 ? '0 ' + t('m') : fmtDur(Math.abs(delta));
+      notes.push(t('vsYesterday') + ': ' + sign + absStr);
+    }
+    if (avg > 0) notes.push(t('avgPerTask') + ': ' + fmtDur(avg));
+    if (day.planMin){
+      var factMin = day.factTacts * s.minutes;
+      notes.push(t('planOfDay') + ': ' + factMin + ' / ' + day.planMin + ' ' + t('minShort'));
+    }
+    if (day.breaks) notes.push(t('breaksCount') + ': ' + day.breaks);
+    $('dailyNote').textContent = notes.join(' · ');
+
+    var holder = $('dailyTasks');
+    if (!day.worked.length){
+      holder.innerHTML = '<div class="dt-empty">' + t('noTimeToday') + '</div>';
+      return;
+    }
+    var top = day.worked.slice(0, 3);
+    var maxMs = top[0].ms || 1;
+    var html = '<div class="dt-head">' + t('byTasks') + '</div>';
+    for (i=0;i<top.length;i++){
+      var w = top[i];
+      html += '<div class="dt-row">' +
+                '<div class="dt-top"><span class="dt-name">' + esc(w.title) + '</span>' +
+                '<span class="dt-val">' + fmtMin(w.ms) + ' ' + t('minShort') + '</span></div>' +
+                '<div class="dt-bar"><i style="width:' + Math.max(4, Math.round(w.ms / maxMs * 100)) + '%"></i></div>' +
+              '</div>';
+    }
+    holder.innerHTML = html;
+  }
+  function dbox(v, k, cls){
+    return '<div class="dbox' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>';
+  }
+
+  /* ---------- итоги дня ---------- */
+  function checkDailySummary(){
+    var today = todayKey();
+    if (s.lastSummary === today) return;
+
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var yKey = todayKey(y);
+    var yy = new Date(); yy.setDate(yy.getDate() - 2);
+    var prevKey = todayKey(yy);
+
+    var d = computeDay(yKey);
+    s.lastSummary = today;
+    save();
+    if (!(d.focused > 0 || d.done > 0 || d.tacts > 0)) return;
+
+    var prev = computeDay(prevKey);
+
+    $('sumSub').textContent = t('sumFor') + ' ' + pad(y.getDate()) + '.' + pad(y.getMonth()+1) + '.' + y.getFullYear();
+
+    $('sumGrid').innerHTML =
+      '<div class="sum-box"><div class="v">' + fmtDur(d.focused) + '</div><div class="k">' + t('sumFocus') + '</div></div>' +
+      '<div class="sum-box break"><div class="v">' + fmtDur(d.brk) + '</div><div class="k">' + t('sumBreak') + '</div></div>' +
+      '<div class="sum-box"><div class="v">' + d.done + '</div><div class="k">' + t('sumDone') + '</div></div>' +
+      '<div class="sum-box"><div class="v">' + d.tacts + '</div><div class="k">' + t('sumTacts') + '</div></div>';
+
+    if (prev.focused > 0 || prev.done > 0){
+      var delta = d.focused - prev.focused;
+      var sign = delta > 0 ? '+' : (delta < 0 ? '−' : '');
+      var absStr = Math.abs(delta) < 60000 ? '0 ' + t('m') : fmtDur(Math.abs(delta));
+      $('sumLine').textContent = t('sumCompare') + ': ' + sign + absStr;
+    } else {
+      $('sumLine').textContent = t('sumNoCompare');
+    }
+
+    var praise = (d.tacts >= 6) ? t('praiseGreat') : (d.tacts >= 2 ? t('praiseGood') : t('praiseSmall'));
+    $('sumPraise').textContent = praise;
+
+    if (typeof $('summaryDialog').showModal === 'function') $('summaryDialog').showModal();
+  }
+
+  /* ---------- render: tasks ---------- */
+  function matchFilter(task){
+    if (s.filter === 'active') return !task.done;
+    if (s.filter === 'important') return !!task.important && !task.done;
+    if (s.filter === 'done') return !!task.done;
+    return true;
+  }
+  function addTask(title, important, urgent, estimate){
+    var task = { id:uid(), title:title, note:'', important:!!important, urgent:!!urgent,
+                 estimateMin:estimate||0, status:'queue', done:false, spentMs:0, doneTacts:0, spentByDay:{},
+                 createdAt:Date.now(), doneAt:null };
+    s.tasks.push(task);
+    normalize();
+    if (!s.focusTaskId) s.focusTaskId = task.id;
+    save(); renderAll();
+  }
+  function setFocus(id){ s.focusTaskId = id; save(); renderAll(); }
+
+  /* единая точка смены статуса: следит за флагом done, журналом и счётчиком дня */
+  function setStatus(task, status, silent){
+    if (!task || ['queue','doing','done'].indexOf(status) < 0) return;
+    var wasDone = (statusOf(task) === 'done');
+    var isDone = (status === 'done');
+    task.status = status;
+    task.done = isDone;
+    if (isDone !== wasDone){
+      task.doneAt = isDone ? Date.now() : null;
+      if (isDone) recordDone(task); else unrecordDone(task);
+      var d = dayStats(todayKey());
+      d.done = Math.max(0, d.done + (isDone ? 1 : -1));
+    }
+    if (status === 'doing' && !task.focusTouched) s.focusTaskId = task.id;
+    if (silent) return;
+    normalize(false);
+    save(); renderAll();
+  }
+
+  function toggleDone(id){
+    var task = byId(id);
+    if (!task) return;
+    setStatus(task, statusOf(task) === 'done' ? 'queue' : 'done');
+  }
+  function deleteTask(id){
+    s.tasks = s.tasks.filter(function(x){ return x.id !== id; });
+    if (s.focusTaskId === id) s.focusTaskId = null;
+    save(); renderAll();
+  }
+  function commitOrder(){
+    var nodes = document.querySelectorAll('#taskList .task');
+    if (!nodes.length) return;
+    var ids = [];
+    for (var i=0;i<nodes.length;i++) ids.push(nodes[i].getAttribute('data-id'));
+    var map = {};
+    s.tasks.forEach(function(x){ map[x.id] = x; });
+    var positions = [];
+    s.tasks.forEach(function(x, idx){ if (ids.indexOf(x.id) >= 0) positions.push(idx); });
+    positions.forEach(function(pos, i){ s.tasks[pos] = map[ids[i]]; });
+    s.tasks = s.tasks.filter(function(x){ return !!x; });
+    normalize();
+    save();
+  }
+  function commitBoard(){
+    var bodies = document.querySelectorAll('#board .kcol-body');
+    if (!bodies.length) return;
+    var map = {};
+    s.tasks.forEach(function(x){ map[x.id] = x; });
+    var ordered = [], i, j, cards, tk;
+
+    for (i=0;i<bodies.length;i++){
+      cards = bodies[i].querySelectorAll('.kcard');
+      for (j=0;j<cards.length;j++){
+        tk = map[cards[j].getAttribute('data-id')];
+        if (!tk) continue;
+        setStatus(tk, bodies[i].getAttribute('data-status'), true);
+        ordered.push(tk);
+      }
+    }
+    s.tasks.forEach(function(x){ if (ordered.indexOf(x) < 0) ordered.push(x); });
+    s.tasks = ordered;
+    normalize(false);
+    save(); renderAll();
+  }
+
+  function getDragAfterElement(container, y){
+    var els = container.querySelectorAll('.task:not(.dragging)');
+    var closest = { offset:-Infinity, element:null };
+    for (var i=0;i<els.length;i++){
+      var box2 = els[i].getBoundingClientRect();
+      var offset = y - box2.top - box2.height/2;
+      if (offset < 0 && offset > closest.offset) closest = { offset:offset, element:els[i] };
+    }
+    return closest.element;
+  }
+
+  function taskEl(task, isFirstDone){
+    var li = document.createElement('li');
+    li.className = 'task' + (task.done ? ' done' : '') + (task.id === s.focusTaskId ? ' focused' : '')
+                 + (isFirstDone ? ' group-start' : '');
+    li.setAttribute('data-id', task.id);
+    li.draggable = true;
+
+    var handle = document.createElement('div');
+    handle.className = 'handle'; handle.textContent = '⋮⋮'; handle.title = t('dragTask');
+    li.appendChild(handle);
+
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.className = 'check'; cb.checked = !!task.done;
+    cb.addEventListener('change', function(){ toggleDone(task.id); });
+    li.appendChild(cb);
+
+    var main = document.createElement('div');
+    main.className = 'task-main';
+
+    var title = document.createElement('div');
+    title.className = 'task-title'; title.textContent = task.title; title.title = t('focusTask');
+    title.addEventListener('click', function(){ setFocus(task.id); });
+    main.appendChild(title);
+
+    if (task.note){
+      var note = document.createElement('div');
+      note.className = 'task-note'; note.textContent = task.note;
+      main.appendChild(note);
+    }
+
+    var meta = document.createElement('div');
+    meta.className = 'task-meta';
+
+    var bi = document.createElement('button');
+    bi.type = 'button'; bi.className = 'badge' + (task.important ? ' on' : '');
+    bi.textContent = '★ ' + t('importantWord');
+    bi.addEventListener('click', function(){ task.important = !task.important; save(); renderAll(); });
+    meta.appendChild(bi);
+
+    var bu = document.createElement('button');
+    bu.type = 'button'; bu.className = 'badge' + (task.urgent ? ' on' : '');
+    bu.textContent = '⚡ ' + t('urgentWord');
+    bu.addEventListener('click', function(){ task.urgent = !task.urgent; save(); renderAll(); });
+    meta.appendChild(bu);
+
+    if (task.estimateMin){
+      var needTacts = Math.max(1, Math.ceil(task.estimateMin / s.minutes));
+      var be = document.createElement('span');
+      be.className = 'badge static';
+      be.textContent = '◔ ' + task.estimateMin + ' ' + t('minShort') + ' · ' + needTacts + ' ' + tactWord(needTacts);
+      be.title = t('thEst') + ': ' + task.estimateMin + ' ' + t('minShort');
+      meta.appendChild(be);
+    }
+    var spent = fmtMin(task.spentMs || 0);
+    if (spent > 0){
+      var bs = document.createElement('span');
+      bs.className = 'badge static'; bs.textContent = '⏱ ' + spent + ' ' + t('minShort');
+      meta.appendChild(bs);
+    }
+
+    var age = ageDays(task);
+    if (!task.done && age >= 1){
+      var ba = document.createElement('span');
+      ba.className = 'badge static age' + (age > STUCK_DAYS ? ' over' : '');
+      ba.textContent = t('stuckLabel') + ' ' + age + ' ' + t('dayShort');
+      ba.title = t('stuckLabel') + ' ' + age + ' ' + t('dayShort');
+      meta.appendChild(ba);
+    }
+    main.appendChild(meta);
+    li.appendChild(main);
+
+    var actions = document.createElement('div');
+    actions.className = 'task-actions';
+
+    var bf = document.createElement('button');
+    bf.type = 'button'; bf.className = 'act'; bf.textContent = '▶'; bf.title = t('focusTask');
+    bf.addEventListener('click', function(){ setFocus(task.id); });
+
+    var bed = document.createElement('button');
+    bed.type = 'button'; bed.className = 'act'; bed.textContent = '✎'; bed.title = t('editTask');
+    bed.addEventListener('click', function(){ openEdit(task.id); });
+
+    var bd = document.createElement('button');
+    bd.type = 'button'; bd.className = 'act'; bd.textContent = '✕'; bd.title = t('delTask');
+    bd.addEventListener('click', function(){ if (confirm(t('confirmDelete'))) deleteTask(task.id); });
+
+    actions.appendChild(bf); actions.appendChild(bed); actions.appendChild(bd);
+    li.appendChild(actions);
+    return li;
+  }
+
+  function kCard(task){
+    var st = statusOf(task);
+    var li = document.createElement('li');
+    li.className = 'kcard' + (task.id === s.focusTaskId ? ' focused' : '') + (st === 'done' ? ' is-done' : '');
+    li.setAttribute('data-id', task.id);
+    li.draggable = true;
+
+    var title = document.createElement('div');
+    title.className = 'kcard-title';
+    title.textContent = task.title;
+    title.title = t('focusTask');
+    title.addEventListener('click', function(){ setFocus(task.id); });
+    li.appendChild(title);
+
+    var meta = document.createElement('div');
+    meta.className = 'kcard-meta';
+    if (task.important){
+      var bi = document.createElement('span');
+      bi.className = 'badge on'; bi.textContent = '★';
+      meta.appendChild(bi);
+    }
+    if (task.urgent){
+      var bu = document.createElement('span');
+      bu.className = 'badge on'; bu.textContent = '⚡';
+      meta.appendChild(bu);
+    }
+    if (task.estimateMin){
+      var be = document.createElement('span');
+      be.className = 'badge static'; be.textContent = task.estimateMin + ' ' + t('minShort');
+      meta.appendChild(be);
+    }
+    var spent = fmtMin(task.spentMs || 0);
+    if (spent > 0){
+      var bs = document.createElement('span');
+      bs.className = 'badge static'; bs.textContent = '⏱ ' + spent;
+      meta.appendChild(bs);
+    }
+    var age = ageDays(task);
+    if (st !== 'done' && age >= 1){
+      var ba = document.createElement('span');
+      ba.className = 'badge static age' + (age > STUCK_DAYS ? ' over' : '');
+      ba.textContent = age + ' ' + t('dayShort');
+      meta.appendChild(ba);
+    }
+    if (meta.children.length) li.appendChild(meta);
+
+    var acts = document.createElement('div');
+    acts.className = 'kcard-acts';
+
+    var bf = document.createElement('button');
+    bf.type = 'button'; bf.className = 'act'; bf.textContent = '▶'; bf.title = t('focusTask');
+    bf.addEventListener('click', function(e){ e.stopPropagation(); setFocus(task.id); });
+
+    var bed = document.createElement('button');
+    bed.type = 'button'; bed.className = 'act'; bed.textContent = '✎'; bed.title = t('editTask');
+    bed.addEventListener('click', function(e){ e.stopPropagation(); openEdit(task.id); });
+
+    var bd = document.createElement('button');
+    bd.type = 'button'; bd.className = 'act'; bd.textContent = '✕'; bd.title = t('delTask');
+    bd.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (confirm(t('confirmDelete'))) deleteTask(task.id);
+    });
+
+    acts.appendChild(bf); acts.appendChild(bed); acts.appendChild(bd);
+    li.appendChild(acts);
+    return li;
+  }
+
+  function renderBoard(){
+    var board = $('board');
+    board.innerHTML = '';
+    var cols = ['queue','doing','done'];
+    for (var c=0;c<cols.length;c++){
+      var st = cols[c];
+      var col = document.createElement('div');
+      col.className = 'kcol';
+      col.setAttribute('data-status', st);
+
+      var head = document.createElement('div');
+      head.className = 'kcol-head';
+      var name = document.createElement('span');
+      name.textContent = t('col' + st.charAt(0).toUpperCase() + st.slice(1));
+      var cnt = document.createElement('span');
+      cnt.className = 'kc';
+      head.appendChild(name); head.appendChild(cnt);
+
+      var body = document.createElement('ul');
+      body.className = 'kcol-body';
+      body.setAttribute('data-status', st);
+
+      var n = 0;
+      for (var i=0;i<s.tasks.length;i++){
+        if (statusOf(s.tasks[i]) !== st) continue;
+        body.appendChild(kCard(s.tasks[i]));
+        n++;
+      }
+      if (!n){
+        var e = document.createElement('li');
+        e.className = 'kempty';
+        e.textContent = st === 'queue' ? t('kEmptyQueue') : (st === 'doing' ? t('kEmptyDoing') : t('kEmptyDone'));
+        body.appendChild(e);
+      }
+      cnt.textContent = n;
+
+      col.appendChild(head); col.appendChild(body);
+      board.appendChild(col);
+    }
+  }
+
+  function quadOf(task){
+    if (task.important && task.urgent) return 'ui';
+    if (task.important) return 'in';
+    if (task.urgent) return 'nu';
+    return 'nn';
+  }
+
+  function mCard(task, quad){
+    var li = document.createElement('li');
+    li.className = 'mcard' + (task.id === s.focusTaskId ? ' focused' : '');
+    li.setAttribute('data-id', task.id);
+    li.draggable = true;
+
+    var title = document.createElement('div');
+    title.className = 'mcard-title';
+    title.textContent = task.title;
+    title.title = t('focusTask');
+    title.addEventListener('click', function(){ setFocus(task.id); });
+    li.appendChild(title);
+
+    var meta = document.createElement('div');
+    meta.className = 'mcard-meta';
+
+    var bi = document.createElement('button');
+    bi.type = 'button';
+    bi.className = 'badge tg' + (task.important ? ' on' : '');
+    bi.textContent = '★ ' + t('importantWord');
+    bi.addEventListener('click', function(e){
+      e.stopPropagation();
+      task.important = !task.important;
+      normalize(); save(); renderAll();
+    });
+    meta.appendChild(bi);
+
+    var bu = document.createElement('button');
+    bu.type = 'button';
+    bu.className = 'badge tg' + (task.urgent ? ' on' : '');
+    bu.textContent = '⚡ ' + t('urgentWord');
+    bu.addEventListener('click', function(e){
+      e.stopPropagation();
+      task.urgent = !task.urgent;
+      normalize(); save(); renderAll();
+    });
+    meta.appendChild(bu);
+
+    if (task.estimateMin){
+      var be = document.createElement('span');
+      be.className = 'badge static';
+      be.textContent = task.estimateMin + ' ' + t('minShort');
+      meta.appendChild(be);
+    }
+    var spent = fmtMin(task.spentMs || 0);
+    if (spent > 0){
+      var bs = document.createElement('span');
+      bs.className = 'badge static'; bs.textContent = '⏱ ' + spent;
+      meta.appendChild(bs);
+    }
+    var age = ageDays(task);
+    if (age >= 1){
+      var ba = document.createElement('span');
+      ba.className = 'badge static age' + (age > STUCK_DAYS ? ' over' : '');
+      ba.textContent = age + ' ' + t('dayShort');
+      meta.appendChild(ba);
+    }
+    li.appendChild(meta);
+
+    var acts = document.createElement('div');
+    acts.className = 'mcard-acts';
+
+    var bf = document.createElement('button');
+    bf.type = 'button'; bf.className = 'act'; bf.textContent = '▶'; bf.title = t('focusTask');
+    bf.addEventListener('click', function(e){ e.stopPropagation(); setFocus(task.id); });
+
+    var bed = document.createElement('button');
+    bed.type = 'button'; bed.className = 'act'; bed.textContent = '✎'; bed.title = t('editTask');
+    bed.addEventListener('click', function(e){ e.stopPropagation(); openEdit(task.id); });
+
+    var bd = document.createElement('button');
+    bd.type = 'button'; bd.className = 'act'; bd.textContent = '✕'; bd.title = t('delTask');
+    bd.addEventListener('click', function(e){
+      e.stopPropagation();
+      if (confirm(t('confirmDelete'))) deleteTask(task.id);
+    });
+
+    acts.appendChild(bf); acts.appendChild(bed); acts.appendChild(bd);
+    li.appendChild(acts);
+    return li;
+  }
+
+  function renderMatrix(){
+    var box = $('matrix');
+    box.innerHTML = '';
+    var quads = ['ui','in','nu','nn'];
+    var labels = { ui:'qUI', in:'qIN', nu:'qNU', nn:'qNN' };
+
+    for (var q=0;q<quads.length;q++){
+      var key = quads[q];
+      var cell = document.createElement('div');
+      cell.className = 'mcell';
+      cell.setAttribute('data-q', key);
+
+      var head = document.createElement('div');
+      head.className = 'mcell-head';
+      var nm = document.createElement('span');
+      nm.textContent = t(labels[key]);
+      var cnt = document.createElement('span');
+      cnt.className = 'kc';
+      head.appendChild(nm); head.appendChild(cnt);
+
+      var body = document.createElement('ul');
+      body.className = 'mcell-body';
+      body.setAttribute('data-q', key);
+
+      var n = 0;
+      for (var i=0;i<s.tasks.length;i++){
+        var task = s.tasks[i];
+        if (task.done) continue;
+        if (quadOf(task) !== key) continue;
+        body.appendChild(mCard(task, key));
+        n++;
+      }
+      if (!n){
+        var e = document.createElement('li');
+        e.className = 'mempty';
+        e.textContent = t('mEmpty');
+        body.appendChild(e);
+      }
+      cnt.textContent = n;
+
+      cell.appendChild(head); cell.appendChild(body);
+      box.appendChild(cell);
+    }
+
+    var hint = $('matrixHint');
+    hint.textContent = t('mHint');
+  }
+
+  function commitMatrix(){
+    var bodies = document.querySelectorAll('#matrix .mcell-body');
+    if (!bodies.length) return;
+    var map = {};
+    s.tasks.forEach(function(x){ map[x.id] = x; });
+    var ordered = [], i, j, cards, tk, key;
+
+    for (i=0;i<bodies.length;i++){
+      key = bodies[i].getAttribute('data-q');
+      cards = bodies[i].querySelectorAll('.mcard');
+      for (j=0;j<cards.length;j++){
+        tk = map[cards[j].getAttribute('data-id')];
+        if (!tk) continue;
+        if (key === 'ui'){ tk.important = true;  tk.urgent = true; }
+        else if (key === 'in'){ tk.important = true;  tk.urgent = false; }
+        else if (key === 'nu'){ tk.important = false; tk.urgent = true; }
+        else { tk.important = false; tk.urgent = false; }
+        ordered.push(tk);
+      }
+    }
+    s.tasks.forEach(function(x){ if (ordered.indexOf(x) < 0) ordered.push(x); });
+    s.tasks = ordered;
+    normalize(false);
+    save(); renderAll();
+  }
+
+  function applyView(){
+    var isBoard = (s.view === 'board');
+    var isMatrix = (s.view === 'matrix');
+    $('listWrap').hidden = isBoard || isMatrix;
+    $('board').hidden = !isBoard;
+    $('matrix').hidden = !isMatrix;
+    $('matrixHint').hidden = !isMatrix;
+    $('filters').style.display = (isBoard || isMatrix) ? 'none' : '';
+    var chips = document.querySelectorAll('#viewSwitch .chip');
+    for (var i=0;i<chips.length;i++){
+      chips[i].setAttribute('data-active', chips[i].getAttribute('data-view') === s.view ? 'true' : 'false');
+    }
+  }
+
+  function renderTasks(){
+    if (s.view === 'board'){ renderBoard(); return; }
+    if (s.view === 'matrix'){ renderMatrix(); return; }
+    var list = $('taskList');
+    list.innerHTML = '';
+    var shown = 0, firstDoneMarked = false;
+    s.tasks.forEach(function(task){
+      if (!matchFilter(task)) return;
+      var mark = false;
+      if (task.done && !firstDoneMarked && s.filter === 'all'){ mark = true; firstDoneMarked = true; }
+      list.appendChild(taskEl(task, mark));
+      shown++;
+    });
+    var empty = $('emptyState');
+    if (!shown){
+      empty.style.display = 'block';
+      empty.textContent = s.tasks.length ? t('nothingHere') : t('noTasks');
+    } else {
+      empty.style.display = 'none';
+    }
+  }
+  function renderFocus(){
+    var ft = getFocusTask();
+    if (!ft){ s.focusTaskId = null; $('focusName').textContent = t('noFocus'); }
+    else $('focusName').textContent = ft.title;
+  }
+  function renderAll(){
+    applyView();
+    renderFocus(); renderTasks(); renderDaily(); renderReport();
+    updateFilterChips(); updatePresets(); updateSoundChips();
+    updateTimerUI();
+  }
+
+  function openEdit(id){
+    var task = byId(id);
+    if (!task) return;
+    editId = id;
+    $('editTitleInput').value = task.title;
+    $('editNote').value = task.note || '';
+    $('editEstimate').value = task.estimateMin || 0;
+    $('editImportant').setAttribute('data-active', task.important ? 'true' : 'false');
+    $('editUrgent').setAttribute('data-active', task.urgent ? 'true' : 'false');
+    $('editStatus').value = statusOf(task);
+    if (typeof $('editDialog').showModal === 'function') $('editDialog').showModal();
+  }
+
+  function bindFlag(el){
+    el.addEventListener('click', function(){
+      el.setAttribute('data-active', el.getAttribute('data-active') === 'true' ? 'false' : 'true');
+    });
+  }
+
+  /* ---------- events ---------- */
+  function toggleTimer(){
+    clickTick();
+    if (T.running) pauseTimer(); else startTimer();
+  }
+
+  $('dialHit').addEventListener('click', toggleTimer);
+  $('dialHit').addEventListener('keydown', function(e){
+    if (e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); toggleTimer(); }
+  });
+
+  $('startBtn').addEventListener('click', function(){
+    clickTick();
+    if (T.running) pauseTimer(); else startTimer();
+  });
+  $('resetBtn').addEventListener('click', function(){ resetTimer(); save(); });
+  $('skipBtn').addEventListener('click', function(){
+    if (T.mode !== 'focus'){
+      /* пропуск отдыха => к фокусу */
+      if (T.mode === 'long') s.streak = 0;
+      T.mode = 'focus';
+      resetTimer(); save(); return;
+    }
+    skipSession();
+  });
+
+  $('settingsToggle').addEventListener('click', function(){
+    s.settingsOpen = !s.settingsOpen;
+    save(); applySettings();
+  });
+
+  document.querySelectorAll('#modeChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      setMode(chip.getAttribute('data-mode'));
+      clickTick();
+    });
+  });
+
+  document.querySelectorAll('#presets .chip[data-min]').forEach(function(chip){
+    chip.addEventListener('click', function(){ setMinutes(parseInt(chip.getAttribute('data-min'), 10)); });
+  });
+  $('customMin').addEventListener('change', function(){ setMinutes(parseInt(this.value, 10)); });
+
+  $('setFocus').addEventListener('change', function(){ setMinutes(parseInt(this.value, 10)); });
+  $('setShort').addEventListener('change', function(){
+    s.shortBreak = clamp(this.value, 1, 60, s.shortBreak);
+    this.value = s.shortBreak;
+    if (T.mode === 'short') resetTimer();
+    save(); updatePresets();
+  });
+  $('setLong').addEventListener('change', function(){
+    s.longBreak = clamp(this.value, 1, 120, s.longBreak);
+    this.value = s.longBreak;
+    if (T.mode === 'long') resetTimer();
+    save(); updatePresets();
+  });
+  $('setStreak').addEventListener('change', function(){
+    s.tactsBeforeLong = clamp(this.value, 2, 12, s.tactsBeforeLong);
+    this.value = s.tactsBeforeLong;
+    save(); updatePresets();
+  });
+
+  document.querySelectorAll('#soundChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      s.sound = chip.getAttribute('data-sound');
+      save(); updateSoundChips();
+      startSound(s.sound);
+    });
+  });
+  $('volume').addEventListener('input', function(){
+    s.volume = parseInt(this.value, 10);
+    if (A.master) A.master.gain.value = 0.55 * (s.volume/100);
+    save();
+  });
+  document.querySelectorAll('#filters .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      s.filter = chip.getAttribute('data-filter');
+      save(); updateFilterChips(); renderTasks();
+    });
+  });
+  document.querySelectorAll('.period-chips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      s.period = chip.getAttribute('data-period');
+      save(); renderReport();
+    });
+  });
+
+  $('detailsBtn').addEventListener('click', function(){
+    renderReportDialog();
+    if (typeof $('reportDialog').showModal === 'function') $('reportDialog').showModal();
+  });
+  $('closeReportBtn').addEventListener('click', function(){ $('reportDialog').close(); });
+  $('sumCloseBtn').addEventListener('click', function(){ $('summaryDialog').close(); });
+
+  bindFlag($('flagImportant')); bindFlag($('flagUrgent'));
+  bindFlag($('editImportant')); bindFlag($('editUrgent'));
+
+  $('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = $('newTitle').value.trim();
+    if (!title) return;
+    var est = parseInt($('newEstimate').value, 10);
+    if (isNaN(est)) est = s.minutes;
+    est = Math.max(0, Math.min(600, est));
+    addTask(title, $('flagImportant').getAttribute('data-active') === 'true',
+                   $('flagUrgent').getAttribute('data-active') === 'true', est);
+    $('newTitle').value = '';
+    $('newEstimate').value = String(s.minutes);
+    $('flagImportant').setAttribute('data-active', 'false');
+    $('flagUrgent').setAttribute('data-active', 'false');
+    $('newTitle').focus();
+  });
+
+  $('editForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var task = byId(editId);
+    if (task){
+      var title = $('editTitleInput').value.trim();
+      if (title) task.title = title;
+      task.note = $('editNote').value.trim();
+      var est = parseInt($('editEstimate').value, 10);
+      task.estimateMin = isNaN(est) ? 0 : Math.max(0, Math.min(600, est));
+      task.important = $('editImportant').getAttribute('data-active') === 'true';
+      task.urgent = $('editUrgent').getAttribute('data-active') === 'true';
+      syncHistoryTitle(task);
+      var wanted = $('editStatus').value;
+      if (wanted && wanted !== statusOf(task)){
+        task.status = wanted;
+        task.done = (wanted === 'done');
+        task.doneAt = task.done ? (task.doneAt || Date.now()) : null;
+        if (task.done) recordDone(task); else unrecordDone(task);
+      }
+      normalize();
+      save(); renderAll();
+    }
+    $('editDialog').close();
+  });
+  $('cancelBtn').addEventListener('click', function(){ $('editDialog').close(); });
+  $('deleteBtn').addEventListener('click', function(){
+    if (editId && confirm(t('confirmDelete'))) deleteTask(editId);
+    $('editDialog').close();
+  });
+
+  $('resumeGo').addEventListener('click', function(){ hideResume(); startTimer(); });
+  $('resumeDrop').addEventListener('click', function(){ resetTimer(); save(); });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function(){ $('importFile').click(); });
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    this.value = '';
+    importFromFile(f);
+  });
+
+  $('confOk').addEventListener('click', function(){ closeConfirm(true); });
+  $('confCancel').addEventListener('click', function(){ closeConfirm(false); });
+  $('confirmDialog').addEventListener('cancel', function(e){ e.preventDefault(); closeConfirm(false); });
+
+  $('guideBtn').addEventListener('click', openWelcome);
+  $('welCloseBtn').addEventListener('click', function(){ $('welcomeDialog').close(); });
+  $('welTourBtn').addEventListener('click', startTour);
+  $('tourNext').addEventListener('click', function(){
+    if (TOUR_IDX >= TOUR_STEPS - 1) stopTour(); else showTourStep(TOUR_IDX + 1);
+  });
+  $('tourPrev').addEventListener('click', function(){ showTourStep(TOUR_IDX - 1); });
+  $('tourSkip').addEventListener('click', stopTour);
+  window.addEventListener('resize', function(){ if (!$('tour').hidden) positionTour(); });
+  window.addEventListener('scroll', function(){ if (!$('tour').hidden) positionTour(); }, { passive:true });
+
+  document.querySelectorAll('#viewSwitch .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var v = chip.getAttribute('data-view');
+      if (v === s.view) return;
+      s.view = v;
+      save(); renderAll();
+    });
+  });
+
+  var boardEl = $('board');
+  boardEl.addEventListener('dragstart', function(e){
+    var card = e.target.closest ? e.target.closest('.kcard') : null;
+    if (!card) return;
+    dragId = card.getAttribute('data-id');
+    card.classList.add('dragging');
+    if (e.dataTransfer){
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', dragId); } catch(err){}
+    }
+  });
+  boardEl.addEventListener('dragend', function(e){
+    var card = e.target.closest ? e.target.closest('.kcard') : null;
+    if (card) card.classList.remove('dragging');
+    var over = boardEl.querySelector('.kcol-body.over');
+    if (over) over.classList.remove('over');
+    dragId = null;
+    commitBoard();
+  });
+  boardEl.addEventListener('dragover', function(e){
+    e.preventDefault();
+    var dragging = boardEl.querySelector('.kcard.dragging');
+    if (!dragging) return;
+    var body = e.target.closest ? e.target.closest('.kcol-body') : null;
+    if (!body) return;
+
+    var prev = boardEl.querySelector('.kcol-body.over');
+    if (prev && prev !== body) prev.classList.remove('over');
+    body.classList.add('over');
+
+    var cards = body.querySelectorAll('.kcard:not(.dragging)');
+    var closest = { offset: -Infinity, el: null };
+    for (var i=0;i<cards.length;i++){
+      var box = cards[i].getBoundingClientRect();
+      var offset = e.clientY - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset){ closest = { offset: offset, el: cards[i] }; }
+    }
+    if (closest.el == null) body.appendChild(dragging);
+    else if (closest.el !== dragging) body.insertBefore(dragging, closest.el);
+  });
+  boardEl.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  var matrixEl = $('matrix');
+  matrixEl.addEventListener('dragstart', function(e){
+    var card = e.target.closest ? e.target.closest('.mcard') : null;
+    if (!card) return;
+    dragId = card.getAttribute('data-id');
+    card.classList.add('dragging');
+    if (e.dataTransfer){
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', dragId); } catch(err){}
+    }
+  });
+  matrixEl.addEventListener('dragend', function(e){
+    var card = e.target.closest ? e.target.closest('.mcard') : null;
+    if (card) card.classList.remove('dragging');
+    var over = matrixEl.querySelector('.mcell-body.over');
+    if (over) over.classList.remove('over');
+    dragId = null;
+    commitMatrix();
+  });
+  matrixEl.addEventListener('dragover', function(e){
+    e.preventDefault();
+    var dragging = matrixEl.querySelector('.mcard.dragging');
+    if (!dragging) return;
+    var body = e.target.closest ? e.target.closest('.mcell-body') : null;
+    if (!body) return;
+
+    var prev = matrixEl.querySelector('.mcell-body.over');
+    if (prev && prev !== body) prev.classList.remove('over');
+    body.classList.add('over');
+
+    var cards = body.querySelectorAll('.mcard:not(.dragging)');
+    var closest = { offset: -Infinity, el: null };
+    for (var i=0;i<cards.length;i++){
+      var box = cards[i].getBoundingClientRect();
+      var offset = e.clientY - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset){ closest = { offset: offset, el: cards[i] }; }
+    }
+    if (closest.el == null) body.appendChild(dragging);
+    else if (closest.el !== dragging) body.insertBefore(dragging, closest.el);
+  });
+  matrixEl.addEventListener('drop', function(e){ e.preventDefault(); });
+
+  $('themeBtn').addEventListener('click', cycleTheme);
+  $('langBtn').addEventListener('click', function(){
+    s.lang = s.lang === 'ru' ? 'en' : 'ru';
+    save(); applyI18n(); renderAll();
+  });
+
+  var list = $('taskList');
+  list.addEventListener('dragstart', function(e){
+    var li = e.target.closest ? e.target.closest('.task') : null;
+    if (!li) return;
+    dragId = li.getAttribute('data-id');
+    li.classList.add('dragging');
+    if (e.dataTransfer){
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', dragId); } catch(err){}
+    }
+  });
+  list.addEventListener('dragend', function(e){
+    var li = e.target.closest ? e.target.closest('.task') : null;
+    if (li) li.classList.remove('dragging');
+    dragId = null; commitOrder(); renderTasks();
+  });
+  list.addEventListener('dragover', function(e){
+    e.preventDefault();
+    var dragging = list.querySelector('.dragging');
+    if (!dragging) return;
+    var after = getDragAfterElement(list, e.clientY);
+    if (after == null) list.appendChild(dragging);
+    else if (after !== dragging) list.insertBefore(dragging, after);
+  });
+
+  document.addEventListener('keydown', function(e){
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.code === 'Escape'){
+      if ($('confirmDialog').open){ closeConfirm(false); return; }
+      if (!$('tour').hidden){ stopTour(); return; }
+      if ($('welcomeDialog').open){ $('welcomeDialog').close(); return; }
+      if ($('summaryDialog').open){ $('summaryDialog').close(); return; }
+      if ($('reportDialog').open){ $('reportDialog').close(); return; }
+    }
+    if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' &&
+        !$('editDialog').open && !$('reportDialog').open){
+      e.preventDefault();
+      clickTick();
+      if (T.running) pauseTimer(); else startTimer();
+    }
+  });
+
+  window.addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) save(); });
+
+  /* ---------- гид и тур ---------- */
+  /* ---------- подтверждение ---------- */
+  /* ---------- экспорт / импорт ---------- */
+  function exportData(){
+    var payload = {
+      app: 'single-task',
+      version: '1.2',
+      exportedAt: new Date().toISOString(),
+      data: s
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'single-task-' + todayKey() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try { URL.revokeObjectURL(url); } catch(e){}
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 1500);
+  }
+
+  function importFromFile(file){
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); } catch(e){ parsed = null; }
+      var data = (parsed && parsed.data) ? parsed.data : parsed;
+      var valid = data && typeof data === 'object' &&
+                  (Array.isArray(data.tasks) || (data.stats && typeof data.stats === 'object'));
+      if (!valid){ notify(t('importBadTitle'), t('importBadText')); return; }
+
+      askConfirm(t('importTitle'), t('importText'), t('importOk')).then(function(ok){
+        if (!ok) return;
+        try {
+          SKIP_SAVE = true;
+          localStorage.setItem(KEY, JSON.stringify(migrate(data)));
+          location.reload();
+        } catch(e){
+          SKIP_SAVE = false;
+          notify(t('importBadTitle'), t('importBadText'));
+        }
+      });
+    };
+    reader.onerror = function(){ notify(t('importBadTitle'), t('importBadText')); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  var CONFIRM_RESOLVE = null;
+
+  function askConfirm(title, text, okLabel){
+    return new Promise(function(resolve){
+      CONFIRM_RESOLVE = resolve;
+      $('confTitle').textContent = title;
+      $('confText').textContent = text;
+      var okBtn = $('confOk');
+      okBtn.textContent = okLabel || t('confOk');
+      okBtn.removeAttribute('data-i18n');
+      $('confCancel').style.display = '';
+      var dlg = $('confirmDialog');
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else resolve(true);
+    });
+  }
+
+  /* однокнопочное уведомление в том же окне */
+  function notify(title, text){
+    return new Promise(function(resolve){
+      CONFIRM_RESOLVE = resolve;
+      $('confTitle').textContent = title;
+      $('confText').textContent = text;
+      var okBtn = $('confOk');
+      okBtn.textContent = t('notifyOk');
+      okBtn.removeAttribute('data-i18n');
+      $('confCancel').style.display = 'none';
+      var dlg = $('confirmDialog');
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else resolve(true);
+    });
+  }
+  function closeConfirm(val){
+    var dlg = $('confirmDialog');
+    if (dlg.open) dlg.close();
+    if (CONFIRM_RESOLVE){
+      var r = CONFIRM_RESOLVE;
+      CONFIRM_RESOLVE = null;
+      r(val);
+    }
+  }
+
+  function tourList(){
+    return [
+      { sel:'#timerCard',       title:t('tour1T'), text:t('tour1Txt') },
+      { sel:'#settingsToggle',  title:t('tour2T'), text:t('tour2Txt') },
+      { sel:'.tasks-card',      title:t('tour3T'), text:t('tour3Txt') },
+      { sel:'.daily-card',      title:t('tour4T'), text:t('tour4Txt') },
+      { sel:'.report-card',     title:t('tour5T'), text:t('tour5Txt') }
+    ];
+  }
+
+  function openWelcome(){
+    if (typeof $('welcomeDialog').showModal === 'function') $('welcomeDialog').showModal();
+  }
+
+  function positionTour(){
+    var steps = tourList();
+    var step = steps[TOUR_IDX];
+    if (!step) return;
+    var el = document.querySelector(step.sel);
+    if (!el) return;
+
+    var r = el.getBoundingClientRect();
+    var pad = 6;
+    var hl = $('tourHighlight');
+    hl.style.left = Math.max(2, r.left - pad) + 'px';
+    hl.style.top = Math.max(2, r.top - pad) + 'px';
+    hl.style.width = Math.min(window.innerWidth - 4, r.width + pad * 2) + 'px';
+    hl.style.height = Math.min(window.innerHeight - 4, r.height + pad * 2) + 'px';
+
+    var card = $('tourCard');
+    var cw = card.offsetWidth, ch = card.offsetHeight;
+    var left = r.left + r.width / 2 - cw / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - cw - 10));
+    var top = r.bottom + 16;
+    if (top + ch > window.innerHeight - 10){
+      top = r.top - ch - 16;
+      if (top < 10) top = Math.max(10, (window.innerHeight - ch) / 2);
+    }
+    card.style.left = left + 'px';
+    card.style.top = top + 'px';
+  }
+
+  function showTourStep(i){
+    var steps = tourList();
+    TOUR_IDX = Math.max(0, Math.min(i, steps.length - 1));
+    var step = steps[TOUR_IDX];
+
+    $('tourStepLabel').textContent = t('tourStep') + ' ' + (TOUR_IDX + 1) + ' ' + t('tourOf') + ' ' + steps.length;
+    $('tourTitle').textContent = step.title;
+    $('tourText').textContent = step.text;
+    $('tourPrev').style.visibility = TOUR_IDX === 0 ? 'hidden' : 'visible';
+    $('tourNext').textContent = (TOUR_IDX === steps.length - 1) ? t('tourDone') : t('tourNext');
+
+    var el = document.querySelector(step.sel);
+    if (el && el.scrollIntoView){
+      try { el.scrollIntoView({ block:'center', behavior:'auto' }); } catch(e){ el.scrollIntoView(); }
+    }
+
+    $('tour').hidden = false;
+    positionTour();
+  }
+
+  function startTour(){
+    if ($('welcomeDialog').open) $('welcomeDialog').close();
+    showTourStep(0);
+  }
+  function stopTour(){
+    $('tour').hidden = true;
+  }
+
+  /* ---------- pwa: установка и офлайн ---------- */
+  var DEFERRED_PROMPT = null;
+  var SW_REG = null;
+
+  function updateInstallUI(){
+    var installed = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                    window.navigator.standalone === true;
+    var btn = $('installBtn');
+    var st = $('appStatus');
+
+    if (installed){
+      btn.hidden = true;
+      st.textContent = t('appInstalled');
+      return;
+    }
+    if (DEFERRED_PROMPT){
+      btn.hidden = false;
+      btn.textContent = t('installBtn');
+      st.textContent = t('appOnline');
+    } else {
+      btn.hidden = true;
+      st.textContent = location.protocol === 'https:' || location.hostname === 'localhost'
+        ? t('appOnline') : t('appUnavailable');
+    }
+  }
+
+  function updateOnline(){
+    var pill = $('offlinePill');
+    if (navigator.onLine) pill.classList.remove('show');
+    else pill.classList.add('show');
+  }
+
+  function initPwa(){
+    updateOnline();
+    window.addEventListener('online', updateOnline);
+    window.addEventListener('offline', updateOnline);
+
+    window.addEventListener('beforeinstallprompt', function(e){
+      e.preventDefault();
+      DEFERRED_PROMPT = e;
+      updateInstallUI();
+    });
+
+    window.addEventListener('appinstalled', function(){
+      DEFERRED_PROMPT = null;
+      updateInstallUI();
+    });
+
+    $('installBtn').addEventListener('click', function(){
+      if (!DEFERRED_PROMPT) return;
+      DEFERRED_PROMPT.prompt();
+      DEFERRED_PROMPT.userChoice.then(function(){
+        DEFERRED_PROMPT = null;
+        updateInstallUI();
+      }).catch(function(){ DEFERRED_PROMPT = null; updateInstallUI(); });
+    });
+
+    updateInstallUI();
+
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1'){
+      return;  /* SW работает только на https и localhost */
+    }
+
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then(function(reg){
+      SW_REG = reg;
+      if (reg.waiting){
+        $('updateBar').classList.add('show');
+      }
+      reg.addEventListener('updatefound', function(){
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function(){
+          if (nw.state === 'installed' && navigator.serviceWorker.controller){
+            $('updateBar').classList.add('show');
+          }
+        });
+      });
+    }).catch(function(){});
+
+    $('updateBtn').addEventListener('click', function(){
+      var waiting = SW_REG && SW_REG.waiting;
+      if (waiting){
+        waiting.postMessage('skip-waiting');
+        $('updateBar').classList.remove('show');
+        setTimeout(function(){ location.reload(); }, 300);
+      } else {
+        location.reload();
+      }
+    });
+
+    var reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+  }
+
+  /* ---------- init ---------- */
+  applyI18n();
+  applySettings();
+  normalize();
+  seedHistory();
+  if (!restoreTimer()){ resetTimer(); hideResume(); }
+  renderAll();
+  HINT_TIMER = setInterval(function(){
+    if (T.mode === 'focus' || !T.running) return;
+    HINT_IDX = (HINT_IDX + 1) % Math.max(1, breakHints().length);
+    renderModeNote();
+  }, 12000);
+  checkDailySummary();
+  initPwa();
+  save();
+})();
+</script>
+</body>
+</html>
