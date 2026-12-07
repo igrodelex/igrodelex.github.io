@@ -3,14 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Однозадачность — трекер фокуса: такты работы, перерывы, задачи и отчёты.">
 <meta name="theme-color" content="#f6f7f9" id="metaTheme">
-<title>Однозадачность</title>
+<title>Однозадачность — таймер фокуса и трекер задач (pomodoro, канбан, матрица Эйзенхауэра)</title>
+<meta name="description" content="Бесплатный трекер задач и таймер фокуса без регистрации: такты по 25 минут, перерывы, звуки для концентрации, канбан-доска, матрица Эйзенхауэра, статистика дня и отчёт по времени. Данные хранятся только на вашем устройстве.">
+<meta name="keywords" content="однозадачность, трекер задач, task tracker, таймер помодоро, pomodoro timer, таймер фокуса, помидорный таймер, тайм-менеджмент, матрица Эйзенхауэра, eisenhower matrix, канбан доска, kanban board, список задач, to-do list, техника помодоро, концентрация внимания, продуктивность, focus timer, deep work, планирование дня, трекер времени">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="googlebot" content="index, follow">
+<meta name="author" content="Igrodel">
+<meta name="application-name" content="Однозадачность">
+<meta name="apple-mobile-web-app-title" content="Однозадачность">
+<meta name="format-detection" content="telephone=no">
+<meta name="rating" content="general">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Однозадачность">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Однозадачность — таймер фокуса и трекер задач">
+<meta property="og:description" content="Список задач, таймер тактов и перерывов, звуки для концентрации, канбан-доска и матрица Эйзенхауэра. Бесплатно, без регистрации, данные только на вашем устройстве.">
+<meta property="og:image" content="icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Иконка приложения Однозадачность">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Однозадачность — таймер фокуса и трекер задач">
+<meta name="twitter:description" content="Таймер тактов и перерывов, задачи с приоритетами, канбан и матрица Эйзенхауэра. Без регистрации, работает офлайн.">
+<meta name="twitter:image" content="icon-512.png">
+
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Однозадачность">
 <link id="favLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22%234c6ef5%22%2F%3E%3Cpath%20d%3D%22M16%203a13%2013%200%200%200%200%2026z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.85%22%2F%3E%3C%2Fsvg%3E">
 <script>
   (function(){
@@ -23,6 +48,87 @@
       document.documentElement.setAttribute('data-theme', th);
     }catch(e){}
   })();
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "#app",
+      "name": "Однозадачность",
+      "alternateName": ["Single-Tasking", "Однозадачность — трекер фокуса"],
+      "description": "Бесплатный трекер задач и таймер фокуса: такты по 25 минут, перерывы, звуки для концентрации, канбан-доска, матрица Эйзенхауэра, статистика дня и отчёт по времени. Данные хранятся только на устройстве пользователя.",
+      "applicationCategory": "ProductivityApplication",
+      "applicationSubCategory": "Task Management",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript. Works offline after first load.",
+      "inLanguage": ["ru", "en"],
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
+      "featureList": [
+        "Таймер фокуса в технике помодоро (такты 15/25/50 минут)",
+        "Автоматические короткие и длинные перерывы",
+        "Список задач с приоритетами важно/срочно",
+        "Канбан-доска: очередь, в работе, сделано",
+        "Матрица Эйзенхауэра с четырьмя квадрантами",
+        "Звуки для концентрации: белый шум, дождь, гроза, море, поезд",
+        "Статистика дня и отчёт по времени и точности оценки",
+        "Экспорт и импорт данных в JSON",
+        "Работа офлайн, установка как приложение"
+      ],
+      "screenshot": "icon-512.png",
+      "author": { "@type": "Person", "name": "Igrodel" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Что такое такт в приложении Однозадачность?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Такт — это один интервал работы над одной задачей, по умолчанию 25 минут. После каждого такта приложение предлагает короткий перерыв 5 минут, после трёх тактов подряд — длинный, 20 минут. Длительность настраивается."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Нужна ли регистрация и передаются ли данные на сервер?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Регистрации нет. Все задачи, история и статистика хранятся в локальном хранилище браузера на устройстве пользователя и никуда не отправляются. Для переноса данных есть экспорт и импорт в JSON."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Работает ли приложение офлайн и можно ли его установить?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Да. После первого открытия приложение кэшируется и работает без интернета. На сайте можно установить его как отдельное приложение через кнопку «Установить» в настройках таймера."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Чем это приложение отличается от обычного pomodoro timer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Помимо таймера помодоро здесь есть полноценный учёт задач: приоритеты, канбан-доска, матрица Эйзенхауэра, фактическое время по каждой задаче, точность оценки и отчёт по периодам. Упор сделан на однозадачность: одна задача в фокусе в каждый момент времени."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Сколько стоит приложение?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Приложение бесплатное, без рекламы и подписок. Автор принимает добровольные донаты."
+          }
+        }
+      ]
+    }
+  ]
+}
 </script>
 <style>
   :root, [data-theme="light"]{
@@ -90,6 +196,7 @@
 
   .top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 18px;gap:10px}
   .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em}
+  .brand h1{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
   .logo{color:var(--accent);font-size:18px;line-height:1}
   [data-theme="creative"] .logo{background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .top-right{display:flex;align-items:center;gap:6px}
@@ -148,20 +255,17 @@
 
   .presets{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 
-  /* ---------- спойлер настроек таймера ---------- */
-  .settings-toggle{
-    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
-    margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
-    font-size:13px;color:var(--muted);background:transparent;
-  }
-  .settings-toggle:hover{color:var(--text);border-color:var(--muted)}
-  .settings-toggle[aria-expanded="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-  .settings-toggle .caret{font-size:11px;transition:transform .28s ease}
-  .settings-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}
-  .settings-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;overflow:hidden}
-  .settings-wrap.open{grid-template-rows:1fr}
-  .settings-inner{min-height:0}
-  .settings-inner .presets{margin-top:14px}
+  /* ---------- кнопки инструментов ---------- */
+  .tool-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .tool-row .btn{font-size:13px;padding:8px 16px}
+  .install-btn{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .install-btn:hover{filter:brightness(.97)}
+
+  #settingsDialog{width:min(460px,94vw)}
+  .sd-scroll{max-height:min(70vh,620px);overflow-y:auto;margin:0 -4px;padding:0 4px}
+  .sd-scroll::-webkit-scrollbar{width:8px}
+  .sd-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+  .sd-scroll .presets{margin-top:4px}
 
   .set-group{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
   .set-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;text-align:center}
@@ -357,6 +461,7 @@
 
   .foot{text-align:center;font-size:12px;color:var(--muted);padding:18px 10px 0}
 
+
   /* ---------- dialogs ---------- */
   dialog{border:none;border-radius:18px;padding:20px;background:var(--card);color:var(--text);width:min(440px,92vw);box-shadow:0 24px 70px rgba(0,0,0,.3)}
   dialog::backdrop{background:rgba(10,12,16,.45)}
@@ -365,7 +470,18 @@
   dialog input[type=text]:focus,dialog textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .dialog-actions{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
 
-  #reportDialog{width:min(780px,95vw)}
+  #reportDialog{width:min(820px,95vw)}
+  .rep-sec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+  .rep-sec:first-of-type{border-top:none;padding-top:0;margin-top:0}
+  .rep-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+                font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  #reportDialog .daily-grid{margin-top:8px}
+  #reportDialog .split-bar{margin-top:10px}
+  #reportDialog .dnote{margin-top:6px}
+  #reportDialog .daily-tasks{margin-top:8px}
+  #reportDialog .bars{height:70px;margin-top:10px}
+  #reportDialog .metrics{margin-top:8px;padding-top:6px}
+  #reportDialog .rep-summary{margin-top:10px}
   .rep-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
   .rep-box{border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
   .rep-box .v{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -485,12 +601,10 @@
     /* порядок: таймер → задачи → дневная статистика → отчёт */
     .layout{display:flex;flex-direction:column;gap:16px;align-items:stretch;width:100%}
     .col-left,.col-right{display:contents}
-    .timer-card,.tasks-card,.daily-card,.report-card{width:100%;max-width:none;align-self:stretch}
+    .timer-card,.tasks-card,.report-card{width:100%;max-width:none;align-self:stretch}
     .timer-card{order:1}
     .tasks-card{order:2}
-    .daily-card{order:3}
-    .report-card{order:4}
-    .foot{order:5}
+    .foot{order:3}
     .task-list{max-height:60vh}
   }
   @media (max-width:560px){
@@ -506,9 +620,10 @@
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><span class="logo">◐</span><span data-i18n="appName">Однозадачность</span></div>
+    <div class="brand"><span class="logo" aria-hidden="true">◐</span><h1 data-i18n="appName">Однозадачность</h1></div>
     <div class="top-right">
-      <span class="ver">v1.4 PWA</span>
+      <span class="ver">v1.6</span>
+      <button class="icon-btn install-btn" id="installBtn" type="button" data-i18n="installBtn" hidden>Установить</button>
       <span class="offline-pill" id="offlinePill"><i class="dot2"></i><span data-i18n="offlinePill">Офлайн</span></span>
       <button class="icon-btn" id="guideBtn" type="button" title="Как пользоваться" aria-label="Как пользоваться">?</button>
       <button class="icon-btn" id="themeBtn" type="button" title="Тема">🌙</button>
@@ -557,6 +672,11 @@
 
         <div class="mode-note" id="modeNote"></div>
 
+        <div class="tool-row">
+          <button class="btn" type="button" id="settingsOpenBtn" data-i18n="settingsTimer">Настройки таймера</button>
+          <button class="btn" type="button" id="reportOpenBtn" data-i18n="report">Отчёт</button>
+        </div>
+
         <div class="ambient">
           <span class="label" data-i18n="sound">Звук фокуса</span>
           <div class="chips" id="soundChips">
@@ -574,101 +694,9 @@
             </div>
 
 
-        <button class="settings-toggle" id="settingsToggle" type="button"
-                aria-expanded="false" aria-controls="settingsWrap">
-          <span data-i18n="settingsTimer">Настройки таймера</span>
-          <span class="caret" aria-hidden="true">▾</span>
-        </button>
-
-        <div class="settings-wrap" id="settingsWrap">
-          <div class="settings-inner">
-            <div class="presets" id="presets">
-              <button class="chip" type="button" data-min="15">15 <span data-i18n="min">мин</span></button>
-              <button class="chip" type="button" data-min="25">25 <span data-i18n="min">мин</span></button>
-              <button class="chip" type="button" data-min="50">50 <span data-i18n="min">мин</span></button>
-              <label class="chip custom"><input id="customMin" type="number" min="1" max="180" step="1" value="25"><span data-i18n="min">мин</span></label>
-            </div>
-
-            <div class="set-group">
-              <div class="set-title" data-i18n="setBreaks">Перерывы</div>
-              <div class="set-row">
-                <label for="setFocus" data-i18n="setFocus">Длительность фокуса</label>
-                <span class="num-input"><input id="setFocus" type="number" min="1" max="180" step="1" value="25"><span class="muted" data-i18n="min">мин</span></span>
-              </div>
-              <div class="set-row">
-                <label for="setShort" data-i18n="setShort">Короткий отдых</label>
-                <span class="num-input"><input id="setShort" type="number" min="1" max="60" step="1" value="5"><span class="muted" data-i18n="min">мин</span></span>
-              </div>
-              <div class="set-row">
-                <label for="setLong" data-i18n="setLong">Длинный отдых</label>
-                <span class="num-input"><input id="setLong" type="number" min="1" max="120" step="1" value="20"><span class="muted" data-i18n="min">мин</span></span>
-              </div>
-              <div class="set-row">
-                <label for="setStreak" data-i18n="setStreak">Тактов до длинного отдыха</label>
-                <span class="num-input"><input id="setStreak" type="number" min="2" max="12" step="1" value="3"></span>
-              </div>
-            </div>
-
-            <div class="set-group">
-              <div class="set-title" data-i18n="dataTitle">Данные</div>
-              <div class="data-row">
-                <button class="btn" type="button" id="exportBtn" data-i18n="exportBtn">Экспорт</button>
-                <button class="btn" type="button" id="importBtn" data-i18n="importBtn">Импорт</button>
-              </div>
-              <div class="data-note" data-i18n="dataNote">Резервная копия в JSON — на случай очистки кэша браузера</div>
-              <input type="file" id="importFile" accept="application/json,.json">
-            </div>
-
-            <div class="set-group">
-              <div class="set-title" data-i18n="appTitle">Приложение</div>
-              <div class="app-row">
-                <button class="btn" type="button" id="installBtn" data-i18n="installBtn">Установить</button>
-              </div>
-              <div class="app-status" id="appStatus" data-i18n="appOnline">Работает в браузере.</div>
-              <div class="update-bar" id="updateBar">
-                <span class="ub-text" data-i18n="updateText">Доступна новая версия</span>
-                <button class="btn primary sm" type="button" id="updateBtn" data-i18n="updateBtn">Обновить</button>
-              </div>
-            </div>
-
-          </div>
-        </div>
       </section>
 
-      <section class="card daily-card">
-        <div class="report-head">
-          <h2 data-i18n="dailyTitle">Статистика за день</h2>
-          <span class="muted" id="dailyDate"></span>
-        </div>
-        <div class="daily-grid" id="dailyGrid"></div>
-        <div class="split">
-          <div class="split-bar" id="splitBar"></div>
-          <div class="split-legend">
-            <span><i class="dot f"></i><span data-i18n="legendFocus">фокус</span></span>
-            <span><i class="dot b"></i><span data-i18n="legendBreak">отдых</span></span>
-          </div>
-        </div>
-        <div class="dnote muted" id="dailyNote"></div>
-        <div class="daily-tasks" id="dailyTasks"></div>
-      </section>
 
-      <section class="card report-card">
-        <div class="report-head">
-          <h2 data-i18n="report">Отчёт</h2>
-          <button class="btn sm" type="button" id="detailsBtn" data-i18n="details">Подробнее</button>
-        </div>
-        <div class="period period-chips">
-          <button class="chip" type="button" data-period="7" data-i18n="p7">7 дней</button>
-          <button class="chip" type="button" data-period="30" data-i18n="p30">30 дней</button>
-          <button class="chip" type="button" data-period="all" data-i18n="pAll">Всё время</button>
-        </div>
-        <div class="bars" id="bars"></div>
-        <div class="split-legend">
-          <span><i class="dot f"></i><span data-i18n="legendFocus">фокус</span></span>
-          <span><i class="dot b"></i><span data-i18n="legendBreak">отдых</span></span>
-        </div>
-        <div class="metrics" id="metrics"></div>
-      </section>
     </div>
 
     <div class="col-right">
@@ -714,6 +742,7 @@
   </div>
 
   <footer class="foot"><span data-i18n="footNote">Данные хранятся только на вашем устройстве.</span></footer>
+
 </div>
 
 <dialog id="editDialog">
@@ -742,8 +771,8 @@
 </dialog>
 
 <dialog id="reportDialog">
-  <div class="report-head" style="margin-bottom:12px">
-    <h3 style="margin:0" data-i18n="reportDetails">Отчёт по задачам</h3>
+  <div class="report-head" style="margin-bottom:10px">
+    <h3 style="margin:0" data-i18n="report">Отчёт</h3>
     <button class="btn sm" type="button" id="closeReportBtn" data-i18n="close">Закрыть</button>
   </div>
   <div class="period period-chips">
@@ -751,7 +780,28 @@
     <button class="chip" type="button" data-period="30" data-i18n="p30">30 дней</button>
     <button class="chip" type="button" data-period="all" data-i18n="pAll">Всё время</button>
   </div>
-  <div class="rep-summary" id="repSummary"></div>
+  <div class="rep-sec">
+    <div class="rep-sec-head">
+      <span data-i18n="dailyTitle">Статистика за день</span>
+      <span class="muted" id="dailyDate"></span>
+    </div>
+    <div class="daily-grid" id="dailyGrid"></div>
+    <div class="split-bar" id="splitBar"></div>
+    <div class="dnote muted" id="dailyNote"></div>
+    <div class="daily-tasks" id="dailyTasks"></div>
+  </div>
+
+  <div class="rep-sec">
+    <div class="rep-sec-head"><span data-i18n="report">Отчёт</span></div>
+    <div class="bars" id="bars"></div>
+    <div class="split-legend">
+      <span><i class="dot f"></i><span data-i18n="legendFocus">фокус</span></span>
+      <span><i class="dot b"></i><span data-i18n="legendBreak">отдых</span></span>
+    </div>
+    <div class="metrics" id="metrics"></div>
+  </div>
+
+  <div class="rep-summary" id="repSummary" style="margin-top:14px"></div>
   <div class="table-wrap">
     <table>
       <thead>
@@ -778,6 +828,62 @@
   <div class="sum-praise" id="sumPraise"></div>
   <div class="sum-close">
     <button class="btn primary" type="button" id="sumCloseBtn" data-i18n="sumThanks">Спасибо</button>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog">
+  <div class="report-head" style="margin-bottom:12px">
+    <h3 style="margin:0" data-i18n="settingsTimer">Настройки таймера</h3>
+    <button class="btn sm" type="button" id="closeSettingsBtn" data-i18n="close">Закрыть</button>
+  </div>
+  <div class="sd-scroll">
+            <div class="presets" id="presets">
+              <button class="chip" type="button" data-min="15">15 <span data-i18n="min">мин</span></button>
+              <button class="chip" type="button" data-min="25">25 <span data-i18n="min">мин</span></button>
+              <button class="chip" type="button" data-min="50">50 <span data-i18n="min">мин</span></button>
+              <label class="chip custom"><input id="customMin" type="number" min="1" max="180" step="1" value="25"><span data-i18n="min">мин</span></label>
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="setBreaks">Перерывы</div>
+              <div class="set-row">
+                <label for="setFocus" data-i18n="setFocus">Длительность фокуса</label>
+                <span class="num-input"><input id="setFocus" type="number" min="1" max="180" step="1" value="25"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setShort" data-i18n="setShort">Короткий отдых</label>
+                <span class="num-input"><input id="setShort" type="number" min="1" max="60" step="1" value="5"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setLong" data-i18n="setLong">Длинный отдых</label>
+                <span class="num-input"><input id="setLong" type="number" min="1" max="120" step="1" value="20"><span class="muted" data-i18n="min">мин</span></span>
+              </div>
+              <div class="set-row">
+                <label for="setStreak" data-i18n="setStreak">Тактов до длинного отдыха</label>
+                <span class="num-input"><input id="setStreak" type="number" min="2" max="12" step="1" value="3"></span>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="dataTitle">Данные</div>
+              <div class="data-row">
+                <button class="btn" type="button" id="exportBtn" data-i18n="exportBtn">Экспорт</button>
+                <button class="btn" type="button" id="importBtn" data-i18n="importBtn">Импорт</button>
+              </div>
+              <div class="data-note" data-i18n="dataNote">Резервная копия в JSON — на случай очистки кэша браузера</div>
+              <input type="file" id="importFile" accept="application/json,.json">
+            </div>
+
+            <div class="set-group">
+              <div class="set-title" data-i18n="appTitle">Приложение</div>
+              <div class="app-status" id="appStatus" data-i18n="appOnline">Работает в браузере.</div>
+              <div class="update-bar" id="updateBar">
+                <span class="ub-text" data-i18n="updateText">Доступна новая версия</span>
+                <button class="btn primary sm" type="button" id="updateBtn" data-i18n="updateBtn">Обновить</button>
+              </div>
+            </div>
+
+          
   </div>
 </dialog>
 
@@ -1063,7 +1169,8 @@
   var A = { ctx:null, master:null, buffers:{}, nodes:[], timers:[] };
   var dragId = null, editId = null, saveAcc = 0;
   var HINT_IDX = 0, HINT_TIMER = null;
-  var TOUR_IDX = 0, TOUR_STEPS = 5;
+  var SEO_TITLE = document.title;   /* длинный заголовок для поиска не затираем */
+  var TOUR_IDX = 0, TOUR_STEPS = 4;
 
   /* ---------- storage ---------- */
   function load(){
@@ -1267,7 +1374,7 @@
       hint = T.running ? t('breakRunning') : (T.remaining < T.total ? t('breakPaused') : t('breakRunning'));
     }
     $('dialHint').textContent = hint;
-    document.title = (T.running ? fmt(T.remaining) + ' · ' : '') + t('appName');
+    document.title = T.running ? (fmt(T.remaining) + ' · ' + t('appName')) : SEO_TITLE;
     setFavicon();
     renderModeNote();
     updateModeChips();
@@ -1729,10 +1836,13 @@
       chips[i].setAttribute('data-active', chips[i].getAttribute('data-period') === s.period ? 'true' : 'false');
     }
   }
-  function applySettings(){
-    var wrap = $('settingsWrap'), btn = $('settingsToggle');
-    if (s.settingsOpen) wrap.classList.add('open'); else wrap.classList.remove('open');
-    btn.setAttribute('aria-expanded', s.settingsOpen ? 'true' : 'false');
+  function openSettings(){
+    updatePresets(); updateSoundChips();
+    if (typeof $('settingsDialog').showModal === 'function') $('settingsDialog').showModal();
+  }
+  function openReport(){
+    renderReport();
+    if (typeof $('reportDialog').showModal === 'function') $('reportDialog').showModal();
   }
 
   /* ---------- tasks ---------- */
@@ -2716,10 +2826,9 @@
     skipSession();
   });
 
-  $('settingsToggle').addEventListener('click', function(){
-    s.settingsOpen = !s.settingsOpen;
-    save(); applySettings();
-  });
+  $('settingsOpenBtn').addEventListener('click', openSettings);
+  $('reportOpenBtn').addEventListener('click', openReport);
+  $('closeSettingsBtn').addEventListener('click', function(){ $('settingsDialog').close(); });
 
   document.querySelectorAll('#modeChips .chip').forEach(function(chip){
     chip.addEventListener('click', function(){
@@ -2777,10 +2886,6 @@
     });
   });
 
-  $('detailsBtn').addEventListener('click', function(){
-    renderReportDialog();
-    if (typeof $('reportDialog').showModal === 'function') $('reportDialog').showModal();
-  });
   $('closeReportBtn').addEventListener('click', function(){ $('reportDialog').close(); });
   $('sumCloseBtn').addEventListener('click', function(){ $('summaryDialog').close(); });
 
@@ -2986,6 +3091,7 @@
   document.addEventListener('keydown', function(e){
     var tag = (document.activeElement && document.activeElement.tagName) || '';
     if (e.code === 'Escape'){
+      if ($('settingsDialog').open){ $('settingsDialog').close(); return; }
       if ($('confirmDialog').open){ closeConfirm(false); return; }
       if (!$('tour').hidden){ stopTour(); return; }
       if ($('welcomeDialog').open){ $('welcomeDialog').close(); return; }
@@ -3098,10 +3204,9 @@
   function tourList(){
     return [
       { sel:'#timerCard',       title:t('tour1T'), text:t('tour1Txt') },
-      { sel:'#settingsToggle',  title:t('tour2T'), text:t('tour2Txt') },
+      { sel:'#settingsOpenBtn', title:t('tour2T'), text:t('tour2Txt') },
       { sel:'.tasks-card',      title:t('tour3T'), text:t('tour3Txt') },
-      { sel:'.daily-card',      title:t('tour4T'), text:t('tour4Txt') },
-      { sel:'.report-card',     title:t('tour5T'), text:t('tour5Txt') }
+      { sel:'#reportOpenBtn',   title:t('tour4T'), text:t('tour4Txt') }
     ];
   }
 
@@ -3177,18 +3282,14 @@
 
     if (installed){
       btn.hidden = true;
-      st.textContent = t('appInstalled');
+      if (st) st.textContent = t('appInstalled');
       return;
     }
-    if (DEFERRED_PROMPT){
-      btn.hidden = false;
-      btn.textContent = t('installBtn');
-      st.textContent = t('appOnline');
-    } else {
-      btn.hidden = true;
-      st.textContent = location.protocol === 'https:' || location.hostname === 'localhost'
-        ? t('appOnline') : t('appUnavailable');
-    }
+    /* кнопка в шапке живёт только когда браузер реально предлагает установку */
+    btn.hidden = !DEFERRED_PROMPT;
+    btn.textContent = t('installBtn');
+    if (st) st.textContent = DEFERRED_PROMPT ? t('appOnline')
+      : (location.protocol === 'https:' || location.hostname === 'localhost' ? t('appOnline') : t('appUnavailable'));
   }
 
   function updateOnline(){
@@ -3266,7 +3367,6 @@
 
   /* ---------- init ---------- */
   applyI18n();
-  applySettings();
   normalize();
   seedHistory();
   if (!restoreTimer()){ resetTimer(); hideResume(); }
