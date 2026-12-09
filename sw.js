@@ -2,7 +2,7 @@
    Стратегия: cache-first с фоновым обновлением.
    Приложение полностью клиентское, поэтому кэш покрывает весь офлайн-сценарий. */
 
-var CACHE = 'single-task-v1.6.1';
+var CACHE = 'single-task-v1.7';
 var ASSETS = [
   './',
   './index.html',

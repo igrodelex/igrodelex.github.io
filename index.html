@@ -202,6 +202,7 @@
   .top-right{display:flex;align-items:center;gap:6px}
   .ver{font-size:12px;color:var(--muted)}
   .icon-btn{padding:4px 10px;border-radius:999px;font-size:12px;color:var(--muted);line-height:1.6}
+  @media (pointer:coarse){.icon-btn{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center}}
   .icon-btn:hover{color:var(--text)}
   .icon-btn[data-active="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 
@@ -269,6 +270,14 @@
   .install-btn{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
   .install-btn:hover{filter:brightness(.97)}
 
+  #aboutDialog{width:min(560px,94vw)}
+  .ab-lead{font-size:13px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+  .ab-lead strong{color:var(--text);font-weight:500}
+  .ab-sec{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
+  .ab-sec h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:var(--text)}
+  .ab-sec p{margin:0 0 6px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .ab-sec p:last-child{margin-bottom:0}
+  .ab-kw{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
   #settingsDialog{width:min(460px,94vw)}
   .sd-scroll{max-height:min(70vh,620px);overflow-y:auto;margin:0 -4px;padding:0 4px}
   .sd-scroll::-webkit-scrollbar{width:8px}
@@ -286,6 +295,16 @@
   }
   .set-row input[type=number]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 
+  .sound-toggle{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;
+    padding:7px 14px;font-size:12px;color:var(--muted);border-radius:10px;
+    border:1px solid var(--line);background:transparent}
+  .sound-toggle:hover{color:var(--text);border-color:var(--muted)}
+  .sound-toggle .sd-dot{width:7px;height:7px;border-radius:99px;background:var(--line)}
+  .sound-toggle.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .sound-toggle.on .sd-dot{background:var(--accent)}
+  .sound-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease;overflow:hidden}
+  .sound-wrap.open{grid-template-rows:1fr}
+  .sound-inner{min-height:0}
   .ambient{display:flex;flex-direction:column;gap:7px;align-items:center;border-top:1px solid var(--line);padding-top:10px;margin-top:8px}
   .ambient .chips{gap:5px}
   .ambient .chip{padding:5px 10px;font-size:12px}
@@ -376,7 +395,7 @@
   .kcard-meta .badge{font-size:10px;padding:1px 6px;line-height:1.5}
   .kcard-acts{display:flex;gap:2px;margin-top:6px;opacity:.55}
   .kcard:hover .kcard-acts,.kcard.focused .kcard-acts{opacity:1}
-  .kcard-acts .act{padding:2px 6px;font-size:12px}
+  .kcard-acts .act{padding:2px 6px;font-size:12px;min-width:34px;min-height:34px}
   .kempty{font-size:11.5px;color:var(--muted);text-align:center;padding:10px 4px;line-height:1.4}
 
   .status-select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);
@@ -418,7 +437,7 @@
   .mcard-meta .badge.tg:hover{border-color:var(--muted);color:var(--text)}
   .mcard-acts{display:flex;gap:2px;margin-top:6px;opacity:.5}
   .mcard:hover .mcard-acts,.mcard.focused .mcard-acts{opacity:1}
-  .mcard-acts .act{padding:2px 6px;font-size:12px}
+  .mcard-acts .act{padding:2px 6px;font-size:12px;min-width:34px;min-height:34px}
   .mempty{font-size:11.5px;color:var(--muted);text-align:center;padding:8px 4px;line-height:1.4}
   .mhint{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;line-height:1.4}
 
@@ -452,7 +471,8 @@
   .task.dragging{opacity:.4}
   .task.group-start{margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
   .handle{cursor:grab;color:var(--muted);user-select:none;font-size:14px;line-height:1.6;padding:0 2px}
-  .check{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
+  .check{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:0 0 auto;cursor:pointer;position:relative}
+  .check::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
   .task-main{flex:1;min-width:0}
   .task-title{cursor:pointer;word-break:break-word}
   .task-note{font-size:13px;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word}
@@ -462,7 +482,9 @@
   .badge.static{cursor:default}
   .task-actions{display:flex;gap:2px;opacity:.55}
   .task:hover .task-actions,.task.focused .task-actions{opacity:1}
-  .act{padding:4px 7px;border:none;border-radius:8px;font-size:13px;color:var(--muted)}
+  .act{position:relative;padding:4px 7px;border:none;border-radius:8px;font-size:13px;color:var(--muted);
+       min-width:30px;min-height:30px;display:inline-flex;align-items:center;justify-content:center}
+  .act::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
   .act:hover{background:rgba(127,127,127,.12);color:var(--text)}
 
   .empty{font-size:13.5px;color:var(--muted);text-align:center;padding:22px 6px 6px;display:none}
@@ -629,22 +651,48 @@
     .tool-row{margin-top:7px}
   }
   @media (max-width:900px){
-    /* порядок: таймер → задачи → дневная статистика → отчёт */
-    .layout{display:flex;flex-direction:column;gap:16px;align-items:stretch;width:100%}
+    .layout{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:100%}
     .col-left,.col-right{display:contents}
-    .timer-card,.tasks-card,.report-card{width:100%;max-width:none;align-self:stretch}
+    .timer-card,.tasks-card{width:100%;max-width:none;align-self:stretch}
     .timer-card{order:1}
-    .tasks-card{order:2;height:auto}
+    .tasks-card{order:2;height:auto;flex:1 1 auto}
     .foot{order:3}
     .task-list{max-height:none}
+    .app{padding:10px 10px 6px}
+    .top{padding:0 0 8px}
+    .mode-chips{display:none}
+    .dial{width:150px;height:150px}
+    .time{font-size:31px}
+    .focus-row{font-size:12px;min-height:18px}
+    .controls{gap:6px;margin:9px 0 4px}
+    .controls .btn{padding:8px 12px;font-size:13px;min-width:0;flex:1 1 auto}
+    .mode-note{font-size:11.5px;min-height:14px}
+    .card{padding:12px}
+    .brand h1{font-size:14px}
+    .logo{font-size:16px}
+    .offline-pill{display:none}
+    .ver{display:none}
+    .tasks-head h2{font-size:14px}
+    .filters .chip,.view-switch .chip{padding:5px 9px;font-size:12px}
+    #newTitle{padding:11px 12px;font-size:15px}
+    .add-opts{gap:6px}
+    .resume-bar{margin-top:8px;padding:8px 10px}
+    .resume-bar .rb-text{font-size:12px}
   }
   @media (max-width:560px){
-    .dial{width:190px;height:190px}
-    .time{font-size:36px}
-    .card{padding:16px}
-    .ver{display:none}
+    .dial{width:132px;height:132px}
+    .time{font-size:27px}
     .rep-summary{grid-template-columns:repeat(2,1fr)}
     .daily-grid{grid-template-columns:repeat(2,1fr)}
+    .top-right{gap:4px}
+    .tasks-tools{width:100%;justify-content:space-between}
+    .add-opts .flag{padding:5px 9px;font-size:12px}
+    .board{grid-template-columns:1fr}
+  }
+  @supports (padding:max(0px)){
+    .app{padding-left:max(10px, env(safe-area-inset-left));padding-right:max(10px, env(safe-area-inset-right));
+         padding-bottom:max(6px, env(safe-area-inset-bottom))}
+    .top{padding-top:max(0px, env(safe-area-inset-top))}
   }
 </style>
 </head>
@@ -653,9 +701,10 @@
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true">◐</span><h1 data-i18n="appName">Однозадачность</h1></div>
     <div class="top-right">
-      <span class="ver">v1.6.1</span>
+      <span class="ver">v1.7</span>
       <button class="icon-btn install-btn" id="installBtn" type="button" data-i18n="installBtn" hidden>Установить</button>
       <span class="offline-pill" id="offlinePill"><i class="dot2"></i><span data-i18n="offlinePill">Офлайн</span></span>
+      <button class="icon-btn" id="aboutBtn" type="button" title="О приложении" aria-label="О приложении">i</button>
       <button class="icon-btn" id="guideBtn" type="button" title="Как пользоваться" aria-label="Как пользоваться">?</button>
       <button class="icon-btn" id="themeBtn" type="button" title="Тема">🌙</button>
       <button class="icon-btn" id="langBtn" type="button" title="Русский / English">EN</button>
@@ -708,8 +757,15 @@
           <button class="btn" type="button" id="reportOpenBtn" data-i18n="report">Отчёт</button>
         </div>
 
+        <button class="sound-toggle" id="soundToggle" type="button" aria-expanded="false" aria-controls="soundWrap">
+          <i class="sd-dot" aria-hidden="true"></i>
+          <span data-i18n="sound">Звук фокуса</span>
+          <span id="soundNow"></span>
+        </button>
+
+        <div class="sound-wrap" id="soundWrap">
+        <div class="sound-inner">
         <div class="ambient">
-          <span class="label" data-i18n="sound">Звук фокуса</span>
           <div class="chips" id="soundChips">
             <button class="chip" type="button" data-sound="off" data-i18n="off">Выкл</button>
             <button class="chip" type="button" data-sound="white" data-i18n="white">Белый шум</button>
@@ -722,7 +778,9 @@
           </div>
           <input type="range" id="volume" min="0" max="100" value="35" aria-label="volume">
           <div class="sound-note" data-i18n="soundNote">Звуки генерируются в браузере, файлы не загружаются</div>
-            </div>
+        </div>
+        </div>
+        </div>
 
 
       </section>
@@ -859,6 +917,38 @@
   <div class="sum-praise" id="sumPraise"></div>
   <div class="sum-close">
     <button class="btn primary" type="button" id="sumCloseBtn" data-i18n="sumThanks">Спасибо</button>
+  </div>
+</dialog>
+
+<dialog id="aboutDialog">
+  <div class="report-head" style="margin-bottom:10px">
+    <h3 style="margin:0" data-i18n="aboutTitle2">О приложении</h3>
+    <button class="btn sm" type="button" id="closeAboutBtn" data-i18n="close">Закрыть</button>
+  </div>
+  <div class="sd-scroll">
+    <p class="ab-lead"><strong>Однозадачность</strong> — бесплатный трекер задач и таймер фокуса, который работает в браузере без регистрации. Он собран из практик, которые помогают удержать внимание: техника помодоро, принцип одной главной задачи, канбан и матрица Эйзенхауэра.</p>
+    <p class="ab-lead">Составьте список дел, отметьте важное и срочное, оцените объём в минутах — и работайте над одной задачей, пока идёт такт. После каждого такта приложение предлагает короткий перерыв, после трёх подряд — длинный. Звуки для концентрации синтезируются прямо в браузере.</p>
+    <div class="ab-sec">
+      <h4>Что такое такт и чем это отличается от помидора</h4>
+      <p>Такт — один интервал работы над одной задачей, по умолчанию 25 минут. Название своё: помидорная техника зарегистрирована как бренд, но принцип тот же — короткие отрезки работы с обязательными перерывами. Длительность настраивается.</p>
+    </div>
+    <div class="ab-sec">
+      <h4>Как работает матрица Эйзенхауэра</h4>
+      <p>Задачи раскладываются по двум признакам: важно и срочно. Четыре квадранта: важно и срочно — делать сейчас; важно и несрочно — планировать; неважно и срочно — делегировать; неважно и несрочно — убрать. Карточки перетаскиваются между квадрантами, флаги переключаются сами.</p>
+    </div>
+    <div class="ab-sec">
+      <h4>Куда уходят данные</h4>
+      <p>Регистрации нет, аккаунта нет, сервера нет. Задачи, история и статистика хранятся в локальном хранилище браузера. Ничего не отправляется наружу, аналитических скриптов нет. Для резервной копии есть экспорт и импорт JSON.</p>
+    </div>
+    <div class="ab-sec">
+      <h4>Установка и офлайн</h4>
+      <p>После первого открытия приложение кэшируется и работает без интернета. Кнопка «Установить» в шапке добавляет его в отдельное окно на десктопе или на домашний экран телефона.</p>
+    </div>
+    <div class="ab-sec">
+      <h4>Сколько стоит</h4>
+      <p>Бесплатно. Ни рекламы, ни подписок, ни платных тарифов. Автор принимает добровольные донаты, но все функции доступны без них.</p>
+    </div>
+    <p class="ab-kw">Таймер помодоро онлайн, pomodoro timer, трекер задач, task tracker, таймер фокуса, матрица Эйзенхауэра, eisenhower matrix, канбан доска, kanban board, список задач to-do, тайм-менеджмент, концентрация внимания, продуктивность, deep work, focus timer.</p>
   </div>
 </dialog>
 
@@ -1013,6 +1103,10 @@
       dragTask:'Перетащите, чтобы изменить порядок',
       themeLight:'Светлая тема', themeDark:'Тёмная тема', themeCreative:'Креативная тема',
       report:'Отчёт', details:'Подробнее', reportDetails:'Отчёт по задачам', close:'Закрыть',
+      aboutTitle2:'О приложении', markDone:'Отметить выполненной',
+      nTactTitle:'Такт закрыт', nTactBody:'Пора на короткий перерыв',
+      nLongTitle:'Такт закрыт', nLongBody:'Самое время для длинного перерыва',
+      nBreakTitle:'Отдых закончен', nBreakBody:'Возвращаемся к фокусу',
       p7:'7 дней', p30:'30 дней', pAll:'Всё время',
       focusedTotal:'Время в фокусе', avgPerTask:'Среднее на задачу', avgCycle:'Средний цикл',
       accuracy:'Точность оценки', medPerTask:'Медиана на задачу',
@@ -1119,6 +1213,10 @@
       dragTask:'Drag to reorder',
       themeLight:'Light theme', themeDark:'Dark theme', themeCreative:'Creative theme',
       report:'Report', details:'Details', reportDetails:'Task report', close:'Close',
+      aboutTitle2:'About', markDone:'Mark as done',
+      nTactTitle:'Tact finished', nTactBody:'Time for a short break',
+      nLongTitle:'Tact finished', nLongBody:'Good moment for a long break',
+      nBreakTitle:'Break is over', nBreakBody:'Back to focus',
       p7:'7 days', p30:'30 days', pAll:'All time',
       focusedTotal:'Focused time', avgPerTask:'Average per task', avgCycle:'Average cycle',
       accuracy:'Estimate accuracy', medPerTask:'Median per task',
@@ -1214,7 +1312,7 @@
   function migrate(raw){
     raw = (raw && typeof raw === 'object') ? raw : {};
     var st = { lang:'ru', theme:null, minutes:25, shortBreak:5, longBreak:20, tactsBeforeLong:3,
-               streak:0, volume:35, sound:'off', filter:'all', view:'list', period:'7', settingsOpen:false, lastSummary:'',
+               streak:0, volume:35, sound:'off', filter:'all', view:'list', soundOpen:false, notifyAsked:false, period:'7', settingsOpen:false, lastSummary:'',
                tasks:[], stats:{}, history:[], focusTaskId:null, timer:null };
     for (var k in raw){ if (Object.prototype.hasOwnProperty.call(raw, k)) st[k] = raw[k]; }
     if (!Array.isArray(st.tasks)) st.tasks = [];
@@ -1495,6 +1593,8 @@
   }
   function startTimer(){
     hideResume();
+    askNotify();
+    acquireWakeLock();
     if (T.running) return;
     if (T.remaining <= 0) T.remaining = T.total;
     T.running = true; T.last = performance.now();
@@ -1505,6 +1605,7 @@
   function pauseTimer(){
     if (!T.running) return;
     T.running = false; stopTicking();
+    releaseWakeLock();
     updateTimerUI(); save();
   }
   function skipSession(){
@@ -1583,6 +1684,7 @@
   function finishSession(){
     stopTicking();
     T.running = false;
+    releaseWakeLock();
     var key = todayKey();
 
     if (T.mode === 'focus'){
@@ -1593,7 +1695,9 @@
 
       s.streak = (s.streak || 0) + 1;
       var isLong = s.tactsBeforeLong > 0 && (s.streak % s.tactsBeforeLong === 0);
-      chime();                       /* звук завершения такта */
+      chime();
+      notifyUser(isLong ? t('nLongTitle') : t('nTactTitle'),
+                 isLong ? t('nLongBody') : t('nTactBody'));
       T.mode = isLong ? 'long' : 'short';
       T.total = modeMinutes(T.mode) * 60000;
       T.remaining = T.total;
@@ -1606,6 +1710,7 @@
     dayStats(key).breaks += 1;
     if (T.mode === 'long') s.streak = 0;
     chime();
+    notifyUser(t('nBreakTitle'), t('nBreakBody'));
     T.mode = 'focus';
     T.total = modeMinutes('focus') * 60000;
     T.remaining = T.total;
@@ -1846,6 +1951,16 @@
       o.connect(g); g.connect(ctx.destination);
       o.start(now+off); o.stop(now+off+0.55);
     }
+  }
+
+  function applySound(){
+    var wrap = $('soundWrap'), btn = $('soundToggle');
+    if (!wrap || !btn) return;
+    if (s.soundOpen) wrap.classList.add('open'); else wrap.classList.remove('open');
+    btn.setAttribute('aria-expanded', s.soundOpen ? 'true' : 'false');
+    var on = s.sound && s.sound !== 'off';
+    btn.classList.toggle('on', !!on);
+    $('soundNow').textContent = on ? '· ' + t(s.sound) : '';
   }
 
   function updateSoundChips(){
@@ -2323,7 +2438,16 @@
     if (!s.focusTaskId) s.focusTaskId = task.id;
     save(); renderAll();
   }
-  function setFocus(id){ s.focusTaskId = id; save(); renderAll(); }
+  /* задача, взятая в фокус, автоматически уезжает в колонку «В работе» */
+  function setFocus(id){
+    s.focusTaskId = id;
+    var task = byId(id);
+    if (task && !task.done && statusOf(task) === 'queue'){
+      task.status = 'doing';
+      normalize(false);
+    }
+    save(); renderAll();
+  }
 
   /* единая точка смены статуса: следит за флагом done, журналом и счётчиком дня */
   function setStatus(task, status, silent){
@@ -2686,7 +2810,12 @@
       if (confirm(t('confirmDelete'))) deleteTask(task.id);
     });
 
-    acts.appendChild(bf); acts.appendChild(bed); acts.appendChild(bd);
+    var bok = document.createElement('button');
+    bok.type = 'button'; bok.className = 'act'; bok.textContent = '✓';
+    bok.title = t('markDone'); bok.setAttribute('aria-label', t('markDone'));
+    bok.addEventListener('click', function(e){ e.stopPropagation(); toggleDone(task.id); });
+
+    acts.appendChild(bf); acts.appendChild(bok); acts.appendChild(bed); acts.appendChild(bd);
     li.appendChild(acts);
     return li;
   }
@@ -2808,7 +2937,7 @@
   function renderAll(){
     applyView();
     renderFocus(); renderTasks(); renderDaily(); renderReport();
-    updateFilterChips(); updatePresets(); updateSoundChips();
+    updateFilterChips(); updatePresets(); updateSoundChips(); applySound();
     updateTimerUI();
   }
 
@@ -2857,6 +2986,16 @@
     skipSession();
   });
 
+  $('soundToggle').addEventListener('click', function(){
+    s.soundOpen = !s.soundOpen;
+    save(); applySound();
+  });
+
+  $('aboutBtn').addEventListener('click', function(){
+    if (typeof $('aboutDialog').showModal === 'function') $('aboutDialog').showModal();
+  });
+  $('closeAboutBtn').addEventListener('click', function(){ $('aboutDialog').close(); });
+
   $('settingsOpenBtn').addEventListener('click', openSettings);
   $('reportOpenBtn').addEventListener('click', openReport);
   $('closeSettingsBtn').addEventListener('click', function(){ $('settingsDialog').close(); });
@@ -2895,7 +3034,7 @@
   document.querySelectorAll('#soundChips .chip').forEach(function(chip){
     chip.addEventListener('click', function(){
       s.sound = chip.getAttribute('data-sound');
-      save(); updateSoundChips();
+      save(); updateSoundChips(); applySound();
       startSound(s.sound);
     });
   });
@@ -3122,6 +3261,7 @@
   document.addEventListener('keydown', function(e){
     var tag = (document.activeElement && document.activeElement.tagName) || '';
     if (e.code === 'Escape'){
+      if ($('aboutDialog').open){ $('aboutDialog').close(); return; }
       if ($('settingsDialog').open){ $('settingsDialog').close(); return; }
       if ($('confirmDialog').open){ closeConfirm(false); return; }
       if (!$('tour').hidden){ stopTour(); return; }
@@ -3300,6 +3440,47 @@
   function stopTour(){
     $('tour').hidden = true;
   }
+
+  /* ---------- уведомления и блокировка сна экрана ---------- */
+  var WAKE_LOCK = null;
+
+  function askNotify(){
+    if (!('Notification' in window) || s.notifyAsked) return;
+    s.notifyAsked = true; save();
+    if (Notification.permission === 'default'){
+      try { Notification.requestPermission(); } catch(e){}
+    }
+  }
+
+  function notifyUser(title, body){
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!document.hidden) return;
+    try {
+      var n = new Notification(title, {
+        body: body, icon: 'icon-192.png', badge: 'icon-192.png',
+        tag: 'single-task', renotify: true
+      });
+      n.onclick = function(){ try { window.focus(); } catch(e){} n.close(); };
+    } catch(e){}
+  }
+
+  function acquireWakeLock(){
+    if (!navigator.wakeLock || WAKE_LOCK) return;
+    try {
+      navigator.wakeLock.request('screen').then(function(lock){
+        WAKE_LOCK = lock;
+        lock.addEventListener('release', function(){ WAKE_LOCK = null; });
+      }).catch(function(){ WAKE_LOCK = null; });
+    } catch(e){ WAKE_LOCK = null; }
+  }
+  function releaseWakeLock(){
+    if (WAKE_LOCK){ try { WAKE_LOCK.release(); } catch(e){} WAKE_LOCK = null; }
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ save(); return; }
+    if (T.running) acquireWakeLock();
+  });
 
   /* ---------- pwa: установка и офлайн ---------- */
   var DEFERRED_PROMPT = null;
