@@ -84,6 +84,7 @@
     {
       "@type": "FAQPage",
       "@id": "#faq",
+      "inLanguage": "ru",
       "mainEntity": [
         {
           "@type": "Question",
@@ -255,6 +256,33 @@
   .chip.custom input{width:50px;border:none;background:transparent;color:inherit;text-align:center;font:inherit;outline:none}
 
   .presets{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+
+  /* ---------- режим дзен ---------- */
+  body.zen .tasks-card,
+  body.zen .foot,
+  body.zen .tool-row,
+  body.zen .sound-toggle,
+  body.zen .sound-wrap,
+  body.zen .mode-note,
+  body.zen .offline-pill,
+  body.zen .ver,
+  body.zen .top .brand h1,
+  body.zen #guideBtn,
+  body.zen #aboutBtn,
+  body.zen #langBtn,
+  body.zen #themeBtn{display:none}
+  body.zen .app{padding-top:6px}
+  body.zen .top{justify-content:center;padding-bottom:4px}
+  body.zen .layout{grid-template-columns:1fr;justify-items:center}
+  body.zen .col-left{max-width:520px;width:100%}
+  body.zen .timer-card{width:100%;border:none;box-shadow:none;background:transparent}
+  body.zen .dial{width:min(64vw,320px);height:min(64vw,320px);margin:8px auto 4px}
+  body.zen .time{font-size:clamp(44px,13vw,76px);font-weight:200}
+  body.zen .dial-hint{font-size:13px}
+  body.zen .controls{margin:18px 0 6px}
+  body.zen .controls .btn{font-size:15px;padding:11px 20px}
+  body.zen .focus-row{font-size:14px}
+  .zen-btn[data-active="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 
   /* ---------- кнопки инструментов ---------- */
   .tool-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
@@ -701,11 +729,12 @@
   <header class="top">
     <div class="brand"><span class="logo" aria-hidden="true">◐</span><h1 data-i18n="appName">Однозадачность</h1></div>
     <div class="top-right">
-      <span class="ver">v1.7</span>
+      <span class="ver">v1.8</span>
       <button class="icon-btn install-btn" id="installBtn" type="button" data-i18n="installBtn" hidden>Установить</button>
       <span class="offline-pill" id="offlinePill"><i class="dot2"></i><span data-i18n="offlinePill">Офлайн</span></span>
       <button class="icon-btn" id="aboutBtn" type="button" title="О приложении" aria-label="О приложении">i</button>
       <button class="icon-btn" id="guideBtn" type="button" title="Как пользоваться" aria-label="Как пользоваться">?</button>
+      <button class="icon-btn zen-btn" id="zenBtn" type="button" title="Режим дзен" aria-label="Режим дзен" aria-pressed="false">◎</button>
       <button class="icon-btn" id="themeBtn" type="button" title="Тема">🌙</button>
       <button class="icon-btn" id="langBtn" type="button" title="Русский / English">EN</button>
     </div>
@@ -926,29 +955,14 @@
     <button class="btn sm" type="button" id="closeAboutBtn" data-i18n="close">Закрыть</button>
   </div>
   <div class="sd-scroll">
-    <p class="ab-lead"><strong>Однозадачность</strong> — бесплатный трекер задач и таймер фокуса, который работает в браузере без регистрации. Он собран из практик, которые помогают удержать внимание: техника помодоро, принцип одной главной задачи, канбан и матрица Эйзенхауэра.</p>
-    <p class="ab-lead">Составьте список дел, отметьте важное и срочное, оцените объём в минутах — и работайте над одной задачей, пока идёт такт. После каждого такта приложение предлагает короткий перерыв, после трёх подряд — длинный. Звуки для концентрации синтезируются прямо в браузере.</p>
-    <div class="ab-sec">
-      <h4>Что такое такт и чем это отличается от помидора</h4>
-      <p>Такт — один интервал работы над одной задачей, по умолчанию 25 минут. Название своё: помидорная техника зарегистрирована как бренд, но принцип тот же — короткие отрезки работы с обязательными перерывами. Длительность настраивается.</p>
-    </div>
-    <div class="ab-sec">
-      <h4>Как работает матрица Эйзенхауэра</h4>
-      <p>Задачи раскладываются по двум признакам: важно и срочно. Четыре квадранта: важно и срочно — делать сейчас; важно и несрочно — планировать; неважно и срочно — делегировать; неважно и несрочно — убрать. Карточки перетаскиваются между квадрантами, флаги переключаются сами.</p>
-    </div>
-    <div class="ab-sec">
-      <h4>Куда уходят данные</h4>
-      <p>Регистрации нет, аккаунта нет, сервера нет. Задачи, история и статистика хранятся в локальном хранилище браузера. Ничего не отправляется наружу, аналитических скриптов нет. Для резервной копии есть экспорт и импорт JSON.</p>
-    </div>
-    <div class="ab-sec">
-      <h4>Установка и офлайн</h4>
-      <p>После первого открытия приложение кэшируется и работает без интернета. Кнопка «Установить» в шапке добавляет его в отдельное окно на десктопе или на домашний экран телефона.</p>
-    </div>
-    <div class="ab-sec">
-      <h4>Сколько стоит</h4>
-      <p>Бесплатно. Ни рекламы, ни подписок, ни платных тарифов. Автор принимает добровольные донаты, но все функции доступны без них.</p>
-    </div>
-    <p class="ab-kw">Таймер помодоро онлайн, pomodoro timer, трекер задач, task tracker, таймер фокуса, матрица Эйзенхауэра, eisenhower matrix, канбан доска, kanban board, список задач to-do, тайм-менеджмент, концентрация внимания, продуктивность, deep work, focus timer.</p>
+    <p class="ab-lead" data-i18n="abLead1"></p>
+    <p class="ab-lead" data-i18n="abLead2"></p>
+    <div class="ab-sec"><h4 data-i18n="abT1"></h4><p data-i18n="abP1"></p></div>
+    <div class="ab-sec"><h4 data-i18n="abT2"></h4><p data-i18n="abP2"></p></div>
+    <div class="ab-sec"><h4 data-i18n="abT3"></h4><p data-i18n="abP3"></p></div>
+    <div class="ab-sec"><h4 data-i18n="abT4"></h4><p data-i18n="abP4"></p></div>
+    <div class="ab-sec"><h4 data-i18n="abT5"></h4><p data-i18n="abP5"></p></div>
+    <p class="ab-kw" data-i18n="abKw"></p>
   </div>
 </dialog>
 
@@ -1104,9 +1118,23 @@
       themeLight:'Светлая тема', themeDark:'Тёмная тема', themeCreative:'Креативная тема',
       report:'Отчёт', details:'Подробнее', reportDetails:'Отчёт по задачам', close:'Закрыть',
       aboutTitle2:'О приложении', markDone:'Отметить выполненной',
+      abLead1:'Однозадачность — бесплатный трекер задач и таймер фокуса, который работает в браузере без регистрации. Он собран из практик, которые помогают удержать внимание: техника помодоро, принцип одной главной задачи, канбан и матрица Эйзенхауэра.',
+      abLead2:'Составьте список дел, отметьте важное и срочное, оцените объём в минутах — и работайте над одной задачей, пока идёт такт. После каждого такта приложение предлагает короткий перерыв, после трёх подряд — длинный. Звуки для концентрации синтезируются прямо в браузере.',
+      abT1:'Что такое такт и чем это отличается от помидора',
+      abP1:'Такт — один интервал работы над одной задачей, по умолчанию 25 минут. Название своё: помидорная техника зарегистрирована как бренд, но принцип тот же — короткие отрезки работы с обязательными перерывами. Длительность настраивается.',
+      abT2:'Как работает матрица Эйзенхауэра',
+      abP2:'Задачи раскладываются по двум признакам: важно и срочно. Четыре квадранта: важно и срочно — делать сейчас; важно и несрочно — планировать; неважно и срочно — делегировать; неважно и несрочно — убрать. Карточки перетаскиваются между квадрантами, флаги переключаются сами.',
+      abT3:'Куда уходят данные',
+      abP3:'Регистрации нет, аккаунта нет, сервера нет. Задачи, история и статистика хранятся в локальном хранилище браузера. Ничего не отправляется наружу, аналитических скриптов нет. Для резервной копии есть экспорт и импорт JSON.',
+      abT4:'Установка и офлайн',
+      abP4:'После первого открытия приложение кэшируется и работает без интернета. Кнопка «Установить» в шапке добавляет его в отдельное окно на десктопе или на домашний экран телефона.',
+      abT5:'Сколько стоит',
+      abP5:'Бесплатно. Ни рекламы, ни подписок, ни платных тарифов. Автор принимает добровольные донаты, но все функции доступны без них.',
+      abKw:'Таймер помодоро онлайн, pomodoro timer, трекер задач, task tracker, таймер фокуса, матрица Эйзенхауэра, eisenhower matrix, канбан доска, kanban board, список задач to-do, тайм-менеджмент, концентрация внимания, продуктивность, deep work, focus timer.',
       nTactTitle:'Такт закрыт', nTactBody:'Пора на короткий перерыв',
       nLongTitle:'Такт закрыт', nLongBody:'Самое время для длинного перерыва',
       nBreakTitle:'Отдых закончен', nBreakBody:'Возвращаемся к фокусу',
+      zenOn:'Режим дзен включён', zenOff:'Режим дзен выключен',
       p7:'7 дней', p30:'30 дней', pAll:'Всё время',
       focusedTotal:'Время в фокусе', avgPerTask:'Среднее на задачу', avgCycle:'Средний цикл',
       accuracy:'Точность оценки', medPerTask:'Медиана на задачу',
@@ -1214,9 +1242,23 @@
       themeLight:'Light theme', themeDark:'Dark theme', themeCreative:'Creative theme',
       report:'Report', details:'Details', reportDetails:'Task report', close:'Close',
       aboutTitle2:'About', markDone:'Mark as done',
+      abLead1:'Single-Tasking is a free task tracker and focus timer that runs in the browser with no sign-up. It is built from practices that actually help you hold attention: the Pomodoro technique, the single most important task principle, Kanban and the Eisenhower matrix.',
+      abLead2:'Make a list, mark what is important and urgent, estimate the volume in minutes — and work on one task while the tact runs. After each tact the app suggests a short break, after three in a row a long one. Focus sounds are synthesised right in the browser.',
+      abT1:'What a tact is and how it differs from a pomodoro',
+      abP1:'A tact is one interval of work on a single task, 25 minutes by default. The name is our own: the Pomodoro technique is a registered brand, but the principle is the same — short stretches of work with mandatory breaks. The length is configurable.',
+      abT2:'How the Eisenhower matrix works',
+      abP2:'Tasks are sorted by two attributes: important and urgent. Four quadrants: important and urgent — do now; important but not urgent — schedule; not important but urgent — delegate; neither — drop. Cards can be dragged between quadrants and the flags switch automatically.',
+      abT3:'Where the data goes',
+      abP3:'No sign-up, no account, no server. Tasks, history and statistics live in the browser local storage. Nothing is sent anywhere and there are no analytics scripts. Use JSON export and import for backups.',
+      abT4:'Installation and offline',
+      abP4:'After the first visit the app is cached and works without internet. The Install button in the header opens it in a separate window on desktop or adds it to the phone home screen.',
+      abT5:'How much it costs',
+      abP5:'Free. No ads, no subscriptions, no paid tiers. The author accepts voluntary donations, but every feature is available without them.',
+      abKw:'pomodoro timer online, task tracker, focus timer, Eisenhower matrix, kanban board, to-do list, time management, concentration, productivity, deep work, offline app.',
       nTactTitle:'Tact finished', nTactBody:'Time for a short break',
       nLongTitle:'Tact finished', nLongBody:'Good moment for a long break',
       nBreakTitle:'Break is over', nBreakBody:'Back to focus',
+      zenOn:'Zen mode on', zenOff:'Zen mode off',
       p7:'7 days', p30:'30 days', pAll:'All time',
       focusedTotal:'Focused time', avgPerTask:'Average per task', avgCycle:'Average cycle',
       accuracy:'Estimate accuracy', medPerTask:'Median per task',
@@ -1312,7 +1354,7 @@
   function migrate(raw){
     raw = (raw && typeof raw === 'object') ? raw : {};
     var st = { lang:'ru', theme:null, minutes:25, shortBreak:5, longBreak:20, tactsBeforeLong:3,
-               streak:0, volume:35, sound:'off', filter:'all', view:'list', soundOpen:false, notifyAsked:false, period:'7', settingsOpen:false, lastSummary:'',
+               streak:0, volume:35, sound:'off', filter:'all', view:'list', soundOpen:false, notifyAsked:false, zen:false, breakSound:'same', period:'7', settingsOpen:false, lastSummary:'',
                tasks:[], stats:{}, history:[], focusTaskId:null, timer:null };
     for (var k in raw){ if (Object.prototype.hasOwnProperty.call(raw, k)) st[k] = raw[k]; }
     if (!Array.isArray(st.tasks)) st.tasks = [];
@@ -1571,6 +1613,7 @@
     resetTimer();
     save();
     renderAll();
+    refreshScene();
   }
   function setMode(m){
     if (MODES.indexOf(m) < 0 || m === T.mode) return;
@@ -1702,6 +1745,7 @@
       T.total = modeMinutes(T.mode) * 60000;
       T.remaining = T.total;
       HINT_IDX = Math.floor(Math.random() * Math.max(1, breakHints().length));
+      refreshScene();
       save(); renderAll();
       return;
     }
@@ -1714,6 +1758,7 @@
     T.mode = 'focus';
     T.total = modeMinutes('focus') * 60000;
     T.remaining = T.total;
+    refreshScene();
     save(); renderAll();
   }
 
@@ -1784,11 +1829,31 @@
     src.loop = true;
     return track(src);
   }
+  var FADE_IN = 1.2;    /* плавное появление, сек */
+  var FADE_OUT = 0.5;   /* затухание, сек */
+
+  function targetGain(){ return 0.55 * (s.volume / 100); }
+
   function masterGain(){
-    var g = A.ctx.createGain();
-    g.gain.value = 0.55 * (s.volume / 100);
-    g.connect(A.ctx.destination);
+    var ctx = A.ctx;
+    var g = ctx.createGain();
+    var now = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(Math.max(0.0001, targetGain()), now + FADE_IN);
+    g.connect(ctx.destination);
     return track(g);
+  }
+
+  function fadeOutAndStop(done){
+    var ctx = A.ctx, master = A.master;
+    if (!ctx || !master){ if (done) done(); return; }
+    var now = ctx.currentTime;
+    try {
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.linearRampToValueAtTime(0.0001, now + FADE_OUT);
+    } catch(e){}
+    setTimeout(function(){ if (done) done(); }, FADE_OUT * 1000 + 60);
   }
 
   function stopAmbient(){
@@ -1801,6 +1866,7 @@
     }
     A.nodes = [];
     A.master = null;
+    A.playing = null;
   }
 
   function plainNoise(type){
@@ -1925,16 +1991,41 @@
     A.timers.push(setTimeout(beat, 200));
   }
 
-  function startSound(type){
-    stopAmbient();
-    if (type === 'off') return;
+  function playScene(type){
     if (!ensureCtx()) return;
     A.master = masterGain();
+    A.playing = type;
     if (type === 'white' || type === 'pink' || type === 'brown') plainNoise(type);
     else if (type === 'sea') sea();
     else if (type === 'rain') rain(0.5);
     else if (type === 'storm'){ rain(0.42); scheduleThunder(2500 + Math.random()*3000); }
     else if (type === 'train') train();
+  }
+
+  /* мягкая смена сцены: сначала затухание, затем новый звук */
+  function startSound(type){
+    if (!ensureCtx()) return;
+    var had = !!A.master;
+    if (type === 'off'){
+      if (!had){ stopAmbient(); return; }
+      fadeOutAndStop(function(){ stopAmbient(); });
+      return;
+    }
+    if (!had){ playScene(type); return; }
+    fadeOutAndStop(function(){ stopAmbient(); playScene(type); });
+  }
+
+  /* сцена зависит от режима: на отдыхе может звучать другая */
+  function sceneForMode(){
+    if (T.mode === 'focus') return s.sound;
+    if (s.breakSound && s.breakSound !== 'same') return s.breakSound;
+    return s.sound;
+  }
+  function refreshScene(){
+    var want = sceneForMode();
+    if (A.playing === want) return;
+    if (want === 'off' && !A.master) return;
+    startSound(want);
   }
 
   function chime(){
@@ -1950,6 +2041,16 @@
       g.gain.exponentialRampToValueAtTime(0.0001, now+off+0.5);
       o.connect(g); g.connect(ctx.destination);
       o.start(now+off); o.stop(now+off+0.55);
+    }
+  }
+
+  function applyZen(){
+    if (s.zen) document.body.classList.add('zen');
+    else document.body.classList.remove('zen');
+    var btn = $('zenBtn');
+    if (btn){
+      btn.setAttribute('data-active', s.zen ? 'true' : 'false');
+      btn.setAttribute('aria-pressed', s.zen ? 'true' : 'false');
     }
   }
 
@@ -2937,7 +3038,7 @@
   function renderAll(){
     applyView();
     renderFocus(); renderTasks(); renderDaily(); renderReport();
-    updateFilterChips(); updatePresets(); updateSoundChips(); applySound();
+    updateFilterChips(); updatePresets(); updateSoundChips(); applySound(); applyZen();
     updateTimerUI();
   }
 
@@ -2991,6 +3092,11 @@
     save(); applySound();
   });
 
+  $('zenBtn').addEventListener('click', function(){
+    s.zen = !s.zen;
+    save(); applyZen(); clickTick();
+  });
+
   $('aboutBtn').addEventListener('click', function(){
     if (typeof $('aboutDialog').showModal === 'function') $('aboutDialog').showModal();
   });
@@ -3035,12 +3141,18 @@
     chip.addEventListener('click', function(){
       s.sound = chip.getAttribute('data-sound');
       save(); updateSoundChips(); applySound();
-      startSound(s.sound);
+      refreshScene();
     });
   });
   $('volume').addEventListener('input', function(){
     s.volume = parseInt(this.value, 10);
-    if (A.master) A.master.gain.value = 0.55 * (s.volume/100);
+    if (A.master && A.ctx){
+      var now = A.ctx.currentTime;
+      try {
+        A.master.gain.cancelScheduledValues(now);
+        A.master.gain.setTargetAtTime(Math.max(0.0001, targetGain()), now, 0.08);
+      } catch(e){ A.master.gain.value = targetGain(); }
+    }
     save();
   });
   document.querySelectorAll('#filters .chip').forEach(function(chip){
@@ -3264,6 +3376,7 @@
       if ($('aboutDialog').open){ $('aboutDialog').close(); return; }
       if ($('settingsDialog').open){ $('settingsDialog').close(); return; }
       if ($('confirmDialog').open){ closeConfirm(false); return; }
+      if (s.zen){ s.zen = false; save(); applyZen(); return; }
       if (!$('tour').hidden){ stopTour(); return; }
       if ($('welcomeDialog').open){ $('welcomeDialog').close(); return; }
       if ($('summaryDialog').open){ $('summaryDialog').close(); return; }
